@@ -1,0 +1,39 @@
+.drum-app{margin-top:24px;background:#171717;color:#fff;border-radius:10px;overflow:hidden}
+.kit-toolbar,.kit-bottom,.keyboard-guide{display:flex;align-items:center;gap:24px;padding:16px 24px;flex-wrap:wrap;font:600 12px/1.4 var(--mono)}
+.kit-toolbar,.kit-bottom{background:#202020}
+.kit-toolbar{background:var(--red)}
+.kit-title{margin-right:auto}
+.kit-toolbar label{display:flex;gap:10px;align-items:center}
+.kit-toolbar input[type=range]{width:84px;accent-color:#171717}
+.kit-toolbar input[type=number]{width:68px;color:white;border-radius:4px}
+.kit-toolbar button,.kit-encore button{background:#181818;color:#fff;padding:10px 16px;border-radius:4px}
+.kit-toolbar [aria-pressed=true]{background:#fff;color:#b61921}
+.keyboard-guide{justify-content:center}.keyboard-guide kbd,.groove-keys kbd{background:#383838;padding:4px 8px;border-radius:4px;color:white}
+.secret-groove-hint{color:#ccc;font-size:13px;text-align:center;padding:0 16px;line-height:2}
+.groove-keys{display:inline-block;padding-top:4px}
+.kit-stage{width:min(100%,800px);position:relative;aspect-ratio:1.95;margin:18px auto;isolation:isolate}
+.kit-rings{position:absolute;inset:8% 10%;border:1px solid #cf252b;border-radius:50%;box-shadow:0 0 0 8px #454545,0 0 0 9px #ddd;z-index:-1}
+.drum{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;position:absolute;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#393939,#181818);border:4px solid #cf252b;box-shadow:0 6px 0 #0009,inset 0 0 0 4px #222;font:700 clamp(9px,1.25vw,13px) var(--mono);touch-action:manipulation;user-select:none}
+.drum kbd{font-size:1.6em}
+.drum:hover{color:#fff;filter:brightness(1.2)}
+.drum.hit,.drum:active{background:#ff7378;color:#111;transform:translateY(4px);box-shadow:none}
+.cymbal{background:repeating-radial-gradient(#ddd,#ccc 3px,#bcbcbc 4px);border-color:#f2f2ee;color:#171717;box-shadow:0 6px #0008;width:18%}
+.cymbal:hover{color:#111}
+.crash{left:6%;top:1%}.ride{right:6%;top:1%}
+.snare{background:repeating-radial-gradient(circle,#eee 0 5px,#d5d5d5 6px 7px);color:#222;border-color:#666}.snare:hover{color:#111}
+.tom{background:#cf252b;border-color:#181818;width:17%;top:1%}.high-tom{left:31%}.low-tom{right:31%}
+.closed-hat,.open-hat{width:15%;top:50%}.closed-hat{left:3%}.open-hat{right:3%}
+.snare,.kick{width:25%;top:43%}.snare{left:23%}.kick{right:23%}.kick span{font-size:.8em}
+.kit-bottom{color:#ccc;justify-content:space-between}
+.beat-lights{display:flex;gap:6px}.beat-lights i{width:10px;height:10px;background:#777;border-radius:50%}.beat-lights i.on{background:#ff6268}
+.kit-encore{padding:26px;background:#202020}.encore-header{display:flex;align-items:center;justify-content:space-between}
+.kit-encore a{text-decoration:underline}
+@media(max-width:620px){
+  .keyboard-guide,.kick span,.kit-bottom>span:last-child{display:none}
+  .kit-toolbar,.kit-bottom{padding:14px;gap:12px;font-size:11px}
+  .kit-toolbar{background:var(--red)}
+.kit-title{width:100%}.secret-groove-hint{padding-top:12px}
+  .kit-stage{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:0 14px;aspect-ratio:auto}
+  .kit-rings{display:none}.drum{position:static;width:100%;aspect-ratio:auto;border-radius:10px;min-height:82px;font-size:10px}
+}
+.encore-player img{width:180px;height:auto;margin:15px 0}

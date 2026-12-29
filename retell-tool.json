@@ -1,0 +1,10 @@
+{
+  "type":"object",
+  "properties":{
+    "action":{"type":"string","enum":["interpret","list","book"]},
+    "intent":{"type":"string","description":"Natural language service and time request for interpret. No identifying data."},
+    "service":{"type":"string","enum":["OIL","TIRE","BRAKE"],"description":"Only for book. Use the service returned by interpret."},
+    "slot":{"type":"string","description":"Only for book. Exact UTC timestamp from slots after caller confirmation."}
+  },
+  "required":["action"]
+}

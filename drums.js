@@ -9,7 +9,7 @@
   let recent=[], lastHit=0;
   const encore=document.createElement('div');
   encore.className='kit-encore';encore.hidden=true;
-  encore.innerHTML='<div class="encore-header"><div><span class="eyebrow">SECRET TRACK UNLOCKED</span><h3>The Adults Are Talking</h3><p>The Strokes · You found the groove.</p></div><button type="button">Close player</button></div><div class="encore-player"></div><p class="small">If playback doesn’t start, press play. <a href="https://www.youtube.com/watch?v=ewOPQZZn4SY" target="_blank" rel="noopener noreferrer">Listen on YouTube ↗</a></p>';
+  encore.innerHTML='<div class="encore-header"><div><span class="eyebrow">SECRET TRACK UNLOCKED</span><h3>The Adults Are Talking</h3><p>The Strokes · You found the groove.</p></div><button type="button">Close</button></div><div class="encore-player"></div><p class="small"><a href="https://www.youtube.com/watch?v=ewOPQZZn4SY" target="_blank" rel="noopener noreferrer">Listen on YouTube ↗</a></p>';
   room.after(encore);
   encore.querySelector('button').addEventListener('click',()=>{encore.querySelector('.encore-player').replaceChildren();encore.hidden=true;recent=[];room.focus({preventScroll:true});});
   function trackHit(kind){
@@ -20,12 +20,10 @@
     recent=[];
     if(!encore.hidden)return;
     stop();
-    const player=document.createElement('iframe');
-    player.title='The Strokes — The Adults Are Talking (official video)';
-    player.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';
-    player.referrerPolicy='strict-origin-when-cross-origin';
-    player.src='https://www.youtube-nocookie.com/embed/ewOPQZZn4SY?autoplay=1&playsinline=1';
-    encore.querySelector('.encore-player').replaceChildren(player);
+    const photo=document.createElement('img');
+    photo.alt='The Strokes in Philadelphia';
+    photo.src=window.SITE_CONTENT.places.find(place=>place.name.includes('The Strokes')).image;
+    encore.querySelector('.encore-player').replaceChildren(photo);
     encore.hidden=false;
     status.textContent='Secret track unlocked: The Adults Are Talking by The Strokes.';
     encore.scrollIntoView({behavior:'smooth',block:'nearest'});

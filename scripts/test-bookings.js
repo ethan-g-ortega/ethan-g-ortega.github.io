@@ -1,0 +1,20 @@
+const assert = require('node:assert/strict');
+const {run,cases,verified}=require('../engine.js');
+const actions=['Transfer','Confirm','Confirm','Offer another time','Confirm','Transfer'];
+assert.equal(cases.length,actions.length);
+cases.forEach((c,i)=>{
+  const safe=run(c,true);
+  const naive=run(c,false);
+  assert.equal(safe.action,actions[i]);
+  assert.equal(safe.pass,true);
+  assert.equal(naive.pass,[1,3].includes(i));
+  assert.equal(safe.events.filter(e=>e.step==='POST /appointments').length,1);
+  assert.equal(safe.events.some(e=>e.step.startsWith('GET')),![1,3].includes(i));
+  assert.equal(safe.events.some(e=>e.step==='POST /handoffs'),safe.action==='Transfer');
+  assert.equal(safe.reply.includes('You’re booked'),c.truth);
+});
+const valid=cases[1].body;
+for(const key of Object.keys(valid)) assert.equal(verified({...valid,[key]:null}),false);
+assert.equal(verified({...valid,appointmentId:' '}),false);
+assert.equal(verified({...valid,appointmentId:12}),false);
+console.log('Passed all 12 policy runs and malformed booking checks.');
