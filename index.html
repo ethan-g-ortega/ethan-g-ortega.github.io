@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ethan Ortega — Software Engineer · AI Agents &amp; Integrations</title>
 <meta name="description" content="I built voice AI integrations across six dealership systems and tested service matching on 500 labeled examples. Now I’m building a tattoo shop assistant.">
-<link rel="stylesheet" href="style.css?v=b05441d8001d">
+<link rel="stylesheet" href="style.css?v=ba747597c350">
 <link rel="stylesheet" href="playground.css?v=a7b5414e2300">
 <link rel="stylesheet" href="kit.css?v=42c8c805e3a6">
 </head>
@@ -81,6 +81,12 @@
 </section>
 <section id="cases" class="block">
   <div class="section-title"><span class="number">01</span><h2>Case studies</h2><i></i></div>
+  <a class="feature-story" href="service-engine/">
+    <svg aria-hidden="true" viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="2"><path d="M0 3 H30 C86 3 72 48 128 48 H160"/><path d="M0 12 H30 C86 12 72 48 128 48 H160"/><path d="M0 21 H30 C86 21 72 48 128 48 H160"/><path d="M0 30 H30 C86 30 72 48 128 48 H160"/><path d="M0 39 H30 C86 39 72 48 128 48 H160"/><path d="M0 48 H30 C86 48 72 48 128 48 H160"/><path d="M0 57 H30 C86 57 72 48 128 48 H160"/><path d="M0 66 H30 C86 66 72 48 128 48 H160"/><path d="M0 75 H30 C86 75 72 48 128 48 H160"/><path d="M0 84 H30 C86 84 72 48 128 48 H160"/><path d="M0 93 H30 C86 93 72 48 128 48 H160"/></svg>
+    <div><span class="label">PAM Service Engine &nbsp; / &nbsp; Engineering notes</span>
+    <h3>Why we moved 11 integration repos into one monorepo</h3></div>
+    <strong>Read the article ↗</strong>
+  </a>
   <div class="cases">
     <article>
       <div class="art signal" aria-hidden="true"><svg viewBox="0 0 320 142"><g fill="none" stroke="currentColor" stroke-width="3">
@@ -238,6 +244,7 @@
   <p>That gave me specific places to investigate a missing slot. I could trace the call through CloudWatch and DynamoDB, compare the service code and advisor filters with the dealership’s rules, then replay the request.</p>
   <h3>Roll out the fix</h3>
   <p>In a 30-day investigation spanning roughly 114 locations, I traced recurring booking failures to a shared configuration issue. I shipped a fix with a guard against recurrence and used feature flags to roll it out to a small group first.</p>
+  <p><a href="service-engine/">How we built PAM Service Engine ↗</a></p>
   <a href="#projects">Try a failed booking in the simulator ↓</a>
 </template>
 <template id="eval">

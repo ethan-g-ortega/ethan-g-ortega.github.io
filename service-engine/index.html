@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why we moved 11 integration repos into one monorepo · Ethan Ortega</title>
+<meta name="description" content="How we moved scheduling logic out of a voice agent’s prompt and into PAM Service Engine, with an interactive example of provider routing.">
+<style>
+:root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:auto;background:#292929;color:#f1f0ed;font:18px/1.65 'Helvetica Neue',Arial,sans-serif;max-width:1100px;padding:0 clamp(20px,5vw,60px)}
+header,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:24px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:5px}
+a:hover,em,.tag,footer a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header strong{font-size:20px;letter-spacing:-.05em}
+.tag,figcaption,b,button{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.intro{padding:clamp(44px,7vw,80px) 0 40px}
+h1,h2,p,figure,blockquote{margin:0}
+h1,h2{font:400 clamp(44px,6.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+h1{margin:18px 0 24px}
+.intro p{font-size:clamp(19px,2vw,23px);max-width:54ch;color:var(--muted);line-height:1.48}
+section{display:grid;grid-template-columns:23% minmax(0,1fr);gap:4%;padding:44px 0;border-top:1px solid var(--line)}
+section>div{max-width:655px}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:20px}
+p+p,blockquote+p{margin-top:18px}
+blockquote{font:italic 26px/1.35 Georgia,serif;padding-left:18px;border-left:3px solid var(--accent);margin:24px 0}
+figure{background:#1c1c1c;padding:clamp(16px,3vw,30px);border-radius:8px;margin:26px 0}
+figcaption{color:var(--muted)}
+.links{justify-content:flex-start;gap:10px;margin:18px 0 24px}
+button{padding:9px 14px;background:transparent;border:1px solid #888;color:inherit;border-radius:22px;cursor:pointer}
+button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#181818}
+.step{position:relative;padding:0 0 20px 26px;border-left:1px solid #717171;margin-left:5px}
+.step:last-child{border-color:transparent;padding-bottom:0}
+.step:before{content:'';position:absolute;top:5px;left:-6px;width:11px;height:11px;border-radius:50%;background:var(--accent)}
+b{display:block;color:var(--muted);margin-bottom:5px}
+code{display:block;font:15px/1.6 var(--mono);overflow-wrap:anywhere;color:#eee}
+small{display:block;font-size:14px;color:var(--muted);margin-top:22px}
+footer{border-top:1px solid var(--line);padding-bottom:60px}
+@media(max-width:720px){section{display:block;padding:32px 0}.tag{display:block;margin-bottom:16px}body{font-size:17px}header strong{font-size:17px}header{font-size:14px}button{font-size:11px;padding:8px 10px}}
+</style>
+</head>
+<body>
+<header><strong>Ethan Ortega</strong><a href="../#cases">← Case studies</a></header>
+<main>
+<article>
+<div class="intro">
+<span class="tag">PAM Service Engine &nbsp; / &nbsp; Engineering notes</span>
+<h1>Why we moved 11 integration repos into <em>one monorepo</em></h1>
+<p>At PAM, a change to how we booked a service appointment could mean editing several repositories. Sometimes we had to teach the voice agent a new set of API instructions, too.</p>
+</div>
+<section>
+<span class="tag">01 / The prompt</span>
+<div>
+<h2>One sentence, several API contracts</h2>
+<p>Imagine a caller says this to a dealership’s voice agent.</p>
+<blockquote>“Can I move my oil change to Friday morning? I’ll still need a loaner.”</blockquote>
+<p>Booking a fresh slot could leave the original appointment on the calendar. Moving it without the loaner could leave the customer stranded. The agent has to follow the dealership’s loaner policy while it figures out what Friday morning means for this customer.</p>
+<p>We’d also given the agent another job. It had to format requests for the scheduling system behind that dealership. Xtime, CDK and Tekion each had their own conventions for looking up customers, booking service and moving appointments.</p>
+<p>Every exception needed somewhere to live. When it landed in the voice prompt, it competed with instructions about how to talk to the caller and what the dealership allowed. We saw instruction-following problems, and we were paying for those extra tokens on call after call.</p>
+</div>
+</section>
+<section>
+<span class="tag">02 / Architecture</span>
+<div>
+<h2>What the model needed to infer</h2>
+<p>I helped build and maintain PAM Service Engine. We put an LLM in the backend so the voice agent could pass a natural-language request. Service Engine turned that request into structured input and dispatched it to the appropriate integration.</p>
+<p>“Move” tells us to look for an existing appointment. “Still” tells us which part of it to preserve. But the caller doesn’t need to tell us which scheduling vendor the dealership uses. We already know which store received the call. For a returning customer, we can also have their record and service history.</p>
+<figure>
+<figcaption>Request trace &nbsp; / &nbsp; Switch dealerships</figcaption>
+<div class="links" role="group" aria-label="Incoming line">
+<button aria-pressed="true">Coast Auto</button><button aria-pressed="false">Hills Motors</button>
+</div>
+<div class="step"><b>01 · Caller</b>“Can I move my oil change to Friday morning? I’ll still need a loaner.”</div>
+<div class="step"><b>02 · Extracted intent</b><code>action = reschedule<br>service = oil_change<br>window = friday_morning<br>transport = loaner</code></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="step"><b>03 · Call context</b><code id="context">Coast Auto · Customer C-125 · Atlas</code></div>
+<div class="step"><b>04 · Provider lookup</b><code id="lookup">Atlas.findVisits({ store: "CA-8", customer: "C-125", service: "LOF" })</code></div>
+</div>
+<small>Illustrative trace with fictional systems and records. This stops at lookup. The original appointment and loaner availability still need to be checked.</small>
+</figure>
+<p>Switch the dealership and the caller’s intent stays the same. The customer identifier, provider and service code all change. That split gave us a useful way to debug a failed call. Did we misunderstand the caller, look up the wrong record or send the wrong fields to the provider?</p>
+<p>There’s a cost tradeoff here. We took instructions out of the conversation, but the backend model also consumes tokens and adds latency. To judge the change, I’d compare total cost per successful reschedule and the time callers wait for an answer across both models.</p>
+</div>
+</section>
+<section>
+<span class="tag">03 / The monorepo</span>
+<div>
+<h2>Why I kept fixing the same flow</h2>
+<p>A smaller voice prompt didn’t make a cross-provider bug any cheaper to fix. I could still find myself patching the same behavior in several integration repos. After I’d made the first change, I had to find every other version of that flow and work out which differences were intentional.</p>
+<p>We consolidated 11 integration repositories into one monorepo. The part that saved me time was deciding what code we could actually share. I worked on a common TypeScript interface across six scheduling providers. A customer lookup could have a consistent meaning to Service Engine even when the underlying APIs expected different inputs.</p>
+<p>Take the reschedule example. If we decide the agent needs to clarify which appointment to move when it finds two matches, that decision belongs in the shared flow. If one vendor changes the format of its appointment ID, that change belongs in its adapter.</p>
+<p>That’s how I think about DRY and the single responsibility principle in practice. Share the decision about when to ask for clarification. Keep the two ID formats separate, even if the code that handles them looks similar today.</p>
+</div>
+</section>
+<section>
+<span class="tag">04 / Rollout</span>
+<div>
+<h2>One fix, a smaller first rollout</h2>
+<p>I worked on customer features and feature flags. With a shared flow, I could put a flag around the decision we wanted to change and enable it for selected dealerships. I spent less time tracking down equivalent branches in other repos.</p>
+<p>That control mattered because a mistake in shared logic could affect multiple integrations. At PAM, I investigated recurring booking failures over a 30-day period covering roughly 114 locations. I traced them to a shared configuration issue, added a guard against recurrence and used feature flags to roll the fix out to a small group first.</p>
+<p>The best part of the migration was getting to spend more time on questions like “What happens to the loaner when we move the appointment?” Once we knew the answer, we had one place to change that rule.</p>
+</div>
+</section>
+</article>
+</main>
+<footer><a href="../#integrations">Read the booking investigation ↗</a><a href="../#evaluations">How I evaluated service matching ↗</a></footer>
+<script>
+const lines = [
+  ['Coast Auto · Customer C-125 · Atlas', 'Atlas.findVisits({ store: "CA-8", customer: "C-125", service: "LOF" })'],
+  ['Hills Motors · Customer P-717 · Orbit', 'Orbit.listAppointments({ locationId: "HM-2", clientId: "P-717", operation: 100 })']
+];
+const buttons = document.querySelectorAll('.links button');
+buttons.forEach((button,index) => button.addEventListener('click', () => {
+  buttons.forEach(item => item.setAttribute('aria-pressed', String(item === button)));
+  document.getElementById('context').textContent = lines[index][0];
+  document.getElementById('lookup').textContent = lines[index][1];
+}));
+</script>
+</body>
+</html>
