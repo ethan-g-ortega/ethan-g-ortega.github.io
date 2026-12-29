@@ -59,7 +59,7 @@ function syncStudy() {
   story.querySelector('h2').id = 'story-title';
   study.setAttribute('aria-labelledby','story-title');
   if (!study.open) study.showModal();
-  study.scrollTop = 0;
+  story.scrollTop = 0;
 }
 study.addEventListener('close', () => {
   const link = studies.find(item => item.hash === location.hash);
