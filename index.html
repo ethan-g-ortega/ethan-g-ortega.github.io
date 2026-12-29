@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ethan Ortega — Software Engineer · Voice AI &amp; Integrations</title>
-<meta name="description" content="I build the integrations behind voice AI. Read about my work with dealerships, test a booking agent, and follow my build log with a tattoo studio.">
-<link rel="stylesheet" href="style.css?v=61efcc3d50f0">
+<title>Ethan Ortega — Software Engineer · AI Agents &amp; Integrations</title>
+<meta name="description" content="I built voice AI integrations across six dealership systems and tested service matching on 500 labeled examples. Now I’m building a tattoo shop assistant.">
+<link rel="stylesheet" href="style.css?v=3e219294fd7f">
 <link rel="stylesheet" href="playground.css?v=a7b5414e2300">
 <link rel="stylesheet" href="kit.css?v=42c8c805e3a6">
 </head>
@@ -14,7 +14,7 @@
 <header>
   <a class="brand" href="#top"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><path d="M3 16v6m6-12v18m6-24v30m6-22v14m6-18v22m6-15v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Ethan Ortega</a>
   <nav id="nav" aria-label="Portfolio">
-    <a href="#career">Experience</a><a href="#cases">Case studies</a><a href="#projects">Playground</a><a href="#about">Off the clock</a>
+    <a href="#cases">Case studies</a><a href="#career">Experience</a><a href="#projects">Playground</a><a href="#about">Off the clock</a>
   </nav>
   <a class="contact" href="#contact">Get in touch <span>↗</span></a>
   <button class="menu" aria-controls="nav" aria-expanded="false">Menu</button>
@@ -23,10 +23,10 @@
 <section class="hero">
   <div class="intro">
     <div class="label location"><span></span>Software engineer <b>/</b> Bay Area, CA</div>
-    <h1>I build the<br> integrations<br> behind <em>voice AI.</em></h1>
-    <p>I’m Ethan, a software engineer who started in sales. At PAM, I worked with dealerships to turn a caller’s request into a confirmed service appointment.</p>
+    <h1>I build agents<br> and the tools<br> <em>they use.</em></h1>
+    <p>I started in dealership software sales. At PAM, I connected a voice agent to six scheduling systems and built an evaluation using 500 labeled examples. Now I’m building a booking assistant with a tattoo shop.</p>
     <div class="actions">
-      <a href="#career" class="primary">View my work <span>↓</span></a>
+      <a href="#cases" class="primary">Case studies <span>↓</span></a>
       <a href="#projects" class="try"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path fill="currentColor" d="M4 2L18 10 4 18Z"/></svg>Try the demo</a>
     </div>
   </div>
@@ -79,35 +79,45 @@
     <span class="sr-only">Black record sleeve with red sound waves.</span>
   </div>
 </section>
-<section id="career" class="block">
-  <div class="section-title"><span class="number">01</span><h2>Experience</h2><i></i><span class="label">Side A &nbsp; / &nbsp; Work</span></div>
-  <div id="roles"></div>
-</section>
 <section id="cases" class="block">
-  <div class="section-title"><span class="number">02</span><h2>Case studies</h2><i></i></div>
+  <div class="section-title"><span class="number">01</span><h2>Case studies</h2><i></i></div>
   <div class="cases">
     <article>
       <div class="art signal" aria-hidden="true"><svg viewBox="0 0 320 142"><g fill="none" stroke="currentColor" stroke-width="3">
         <path d="M-5 21H72C128 21 89 70 155 70S196 21 246 21H330 M-5 41H72C128 41 89 70 155 70S196 41 246 41H330 M-5 61H72C128 61 89 70 155 70S196 61 246 61H330 M-5 81H72C128 81 89 70 155 70S196 81 246 81H330 M-5 101H72C128 101 89 70 155 70S196 101 246 101H330 M-5 121H72C128 121 89 70 155 70S196 121 246 121H330"/></g><circle cx="155" cy="70" r="15" fill="currentColor"/></svg></div>
       <div class="label">PAM &nbsp; / &nbsp; Integrations</div>
-      <h3>Six scheduling systems, one booking request</h3>
-      <button data-case="connect">Read the case study ↗</button>
+      <h3>Why did the agent say “nothing available”?</h3>
+      <p>I investigated booking failures across roughly 114 dealership locations and rolled out a configuration fix in stages.</p>
+      <a href="#integrations" data-case="connect">Trace the booking ↗</a>
     </article>
     <article>
       <div class="art eval"><span>−74%</span><small>Estimated inference cost in shadow tests</small></div>
       <div class="label">PAM &nbsp; / &nbsp; Model evaluation</div>
-      <h3>Could a smaller model match the right service?</h3>
-      <button data-case="eval">Read the case study ↗</button>
+      <h3>Would a cheaper model miss the brake problem?</h3>
+      <p>I built a CI evaluation with 500 labeled examples to catch service requests the model missed.</p>
+      <a href="#evaluations" data-case="eval">Read the evaluation ↗</a>
     </article>
     <article>
       <div class="art ink" aria-hidden="true"><span>Madd<br>Tatterz</span></div>
       <div class="label">Madd Tatterz &nbsp; / &nbsp; In development</div>
-      <h3>Building a booking assistant for eight tattoo artists</h3>
-      <a href="build-log/index.html">Read the build log ↗</a>
+      <h3>When should a booking agent call in the artist?</h3>
+      <p>I reviewed 65 customer conversations and built a TypeScript prototype that routes requests to shop staff.</p>
+      <a href="#tattoo" data-case="tattoo-story">Read the design decisions ↗</a>
+    </article>
+    <article>
+      <div class="art clinic" aria-hidden="true"><svg viewBox="0 0 295 160" fill="currentColor"><rect x="10" y="76.0" width="5" height="8" rx="2.5"/><rect x="20" y="74.0" width="5" height="12" rx="2.5"/><rect x="30" y="69.0" width="5" height="22" rx="2.5"/><rect x="40" y="60.0" width="5" height="40" rx="2.5"/><rect x="50" y="71.0" width="5" height="18" rx="2.5"/><rect x="60" y="53.0" width="5" height="54" rx="2.5"/><rect x="70" y="37.0" width="5" height="86" rx="2.5"/><rect x="80" y="19.0" width="5" height="122" rx="2.5"/><rect x="90" y="44.0" width="5" height="72" rx="2.5"/><rect x="100" y="63.0" width="5" height="34" rx="2.5"/><rect x="110" y="53.0" width="5" height="54" rx="2.5"/><rect x="120" y="68.0" width="5" height="24" rx="2.5"/><rect x="130" y="75.0" width="5" height="10" rx="2.5"/><rect x="140" y="77.0" width="5" height="6" rx="2.5"/><rect x="150" y="75.0" width="5" height="10" rx="2.5"/><rect x="160" y="71.0" width="5" height="18" rx="2.5"/><rect x="170" y="61.0" width="5" height="38" rx="2.5"/><rect x="180" y="48.0" width="5" height="64" rx="2.5"/><rect x="190" y="57.0" width="5" height="46" rx="2.5"/><rect x="200" y="44.0" width="5" height="72" rx="2.5"/><rect x="210" y="26.0" width="5" height="108" rx="2.5"/><rect x="220" y="55.0" width="5" height="50" rx="2.5"/><rect x="230" y="66.0" width="5" height="28" rx="2.5"/><rect x="240" y="53.0" width="5" height="54" rx="2.5"/><rect x="250" y="64.0" width="5" height="32" rx="2.5"/><rect x="260" y="72.0" width="5" height="16" rx="2.5"/><rect x="270" y="74.0" width="5" height="12" rx="2.5"/><rect x="280" y="77.0" width="5" height="6" rx="2.5"/></svg></div>
+      <div class="label">SoCal Slim &nbsp; / &nbsp; Voice AI</div>
+      <h3>What if a caller isn’t ready to book?</h3>
+      <p>I built a voice agent that connects to the clinic’s calendar and collects lead details for text follow-up.</p>
+      <a href="#clinic" data-case="clinic-story">Follow the call ↗</a>
     </article>
   </div>
 </section>
-<section class="block" id="projects">
+<section id="career" class="block">
+  <div class="section-title"><span class="number">02</span><h2>Experience</h2><i></i><span class="label">Side A &nbsp; / &nbsp; Work</span></div>
+  <div id="roles"></div>
+</section>
+<section id="projects" class="block">
   <div class="section-title"><span class="number">03</span><h2>Voice AI playground</h2><i></i><span class="label">Simulation</span></div>
   <p class="lead">The scheduler returned HTTP 200 but left the appointment ID blank. Should the agent say you’re booked? Try both policies and inspect the call.</p>
   <div class="modes" id="scenarios" role="group" aria-label="Scheduler response"></div>
@@ -194,20 +204,44 @@
   <a id="email"></a><a href="#top">Back to top ↑</a>
 </footer>
 <dialog id="study"><form method="dialog"><button aria-label="Close case study">Close ×</button></form><article></article></dialog>
+<template id="clinic-story">
+  <div class="label">Ethan Ortega · SoCal Slim / Voice AI</div>
+  <h2>What if a caller isn’t ready to book?</h2>
+  <p>I built a voice agent for SoCal Slim, a weight loss clinic. The obvious job was to schedule a consultation. The other job was to give the clinic a way to follow up when someone left the call without a date.</p>
+  <h3>Two outcomes from the same call</h3>
+  <p>I used Retell, Vapi and GoHighLevel to build the workflow. I connected the agent to the clinic’s calendar so a caller could book a consultation during the call. I also built lead capture so the clinic could use those details for later text campaigns.</p>
+  <h3>What I’d check before a campaign</h3>
+  <p>Imagine someone calls on Monday, wants time to think, then books online Tuesday. By Wednesday, the call record is out of date. I’d check the current calendar and texting permissions before inviting anyone on that list to book.</p>
+  <h3>How I’d measure it</h3>
+  <p>I’d compare time to first contact and the share of unique leads who book within seven days, then check how many actually attend. Those are proposed measures.</p>
+</template>
+<template id="tattoo-story">
+  <div class="label">Ethan Ortega · Madd Tatterz / Prototype</div>
+  <h2>When should a booking agent call in the artist?</h2>
+  <p>After I built the shop’s website and connected artist calendars, I ran into a question the calendar couldn’t answer. How much time should an artist set aside for a tattoo they haven’t seen?</p>
+  <h3>My first sample skewed toward walk-ins</h3>
+  <p>Three of the first 11 conversations I picked involved walk-ins. I widened the review to 65 customer conversations in the shop inbox. Only six mentioned walk-ins. Fifteen asked about both price and timing. I’d miss part of the request if I forced each message into one category.</p>
+  <h3>Give the artist the whole request</h3>
+  <p>Take a fictional example. “Three of us want little stars at noon. Can we come in?” Asking for a headcount again wastes a turn. Promising noon assumes someone is free. I want the person on the floor to see the design, group size and time together and make that call.</p>
+  <p>My TypeScript prototype takes structured details, routes the inquiry and drafts a question if information is missing. It passed 16 routing tests with fictional inputs. It can’t send a message or reserve a slot.</p>
+  <h3>Test the rules with artists</h3>
+  <p>I wrote both the rules and the expected answers. Next I’ll ask artists to route ten examples before showing them the drafts, then record what they’d change and why.</p>
+  <a href="build-log/index.html#entry-07">Read the build log on retries and double bookings ↗</a>
+</template>
 <template id="connect">
-  <div class="label">PAM &nbsp; / &nbsp; Integrations</div><h2>Six scheduling systems, one booking request</h2>
+  <div class="label">Ethan Ortega · PAM / Integrations</div><h2>Why did the agent say “nothing available”?</h2>
   <p>I investigated calls where the agent said “nothing available” while the dealership still had room. I needed to find out what the shop meant by an opening.</p>
   <h3>Follow the call</h3>
   <p>On calls with service teams, I asked how they handled lead times, transportation and advisor assignments. A slot could be open for an oil change and still be wrong for a customer who needed a loaner.</p>
   <h3>Put provider rules in code</h3>
-  <p>I worked on a shared TypeScript interface across six providers. The agent supplied the caller’s intent. The backend resolved the dealership, looked up the customer and mapped the requested work to the provider’s service codes.</p>
+  <p>I worked with vendors to clarify webhook behavior and access limits, then mapped six scheduling providers to one TypeScript interface. The agent supplied the caller’s intent. The backend resolved the dealership, looked up the customer and mapped the requested work to the provider’s service codes.</p>
   <p>That gave me specific places to investigate a missing slot. I could trace the call through CloudWatch and DynamoDB, compare the service code and advisor filters with the dealership’s rules, then replay the request.</p>
   <h3>Roll out the fix</h3>
   <p>In a 30-day investigation spanning roughly 114 locations, I traced recurring booking failures to a shared configuration issue. I shipped a fix with a guard against recurrence and used feature flags to roll it out to a small group first.</p>
   <a href="#projects">Try a failed booking in the simulator ↓</a>
 </template>
 <template id="eval">
-  <div class="label">PAM &nbsp; / &nbsp; Model evaluation</div><h2>Could a smaller model match the right service?</h2>
+  <div class="label">Ethan Ortega · PAM / Model evaluation</div><h2>Would a cheaper model miss the brake problem?</h2>
   <p>“I need an oil change and the brakes are squeaking.” A service matcher that returns only the oil change can give the customer an appointment that’s too short. I needed to test how often a less expensive model would miss work like this.</p>
   <h3>Define a good answer</h3>
   <p>I built a test harness around 500 labeled examples. The rubric checked how well the model mapped a caller’s words to the dealership’s service codes, including requests for multiple services.</p>
@@ -217,6 +251,6 @@
   <p>We evaluated a candidate alongside the existing model without letting it change live appointments. Its estimated inference cost was about 74% lower. That figure comes from the evaluation. Production savings would depend on live traffic, accuracy and latency.</p>
 </template>
 <script src="content.js?v=cdc83e78c907"></script><script src="engine.js?v=48fb32a4a298"></script><script src="app.js?v=6223245b74b7"></script>
-<script src="portfolio.js?v=8462a530588a"></script><script src="drums.js?v=054fec7e64bb"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
+<script src="portfolio.js?v=d0236ebd0cd6"></script><script src="drums.js?v=054fec7e64bb"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
 </body>
 </html>

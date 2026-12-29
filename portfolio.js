@@ -47,18 +47,32 @@ content.career.forEach((job,i)=>{
   $('roles').append(role);
 });
 const study=$('study');
-document.querySelectorAll('[data-case]').forEach(link=>{
-  link.onclick=()=>{
-    const story=study.querySelector('article');
-    story.replaceChildren($(link.dataset.case).content.cloneNode(true));
-    story.querySelector('h2').id='story-title';
-    study.setAttribute('aria-labelledby','story-title');
-    study.showModal();
-    study.scrollTop=0;
-  };
+const studies = [...document.querySelectorAll('[data-case]')];
+function syncStudy() {
+  const link = studies.find(item => item.hash === location.hash);
+  if (!link) {
+    if (study.open) study.close();
+    return;
+  }
+  const story = study.querySelector('article');
+  story.replaceChildren($(link.dataset.case).content.cloneNode(true));
+  story.querySelector('h2').id = 'story-title';
+  study.setAttribute('aria-labelledby','story-title');
+  if (!study.open) study.showModal();
+  study.scrollTop = 0;
+}
+study.addEventListener('close', () => {
+  const link = studies.find(item => item.hash === location.hash);
+  if (link && !study.open) {
+    history.replaceState(null, '', '#cases');
+    link.focus({preventScroll:true});
+    $('cases').scrollIntoView();
+  }
 });
-study.onclick=e=>{
-  if(e.target.closest('a')) study.close();
-  const box=study.getBoundingClientRect();
-  if(e.target===study && (e.clientX<box.left || e.clientX>box.right || e.clientY<box.top || e.clientY>box.bottom)) study.close();
+study.onclick = event => {
+  const box = study.getBoundingClientRect();
+  if (event.target === study && (event.clientX < box.left || event.clientX > box.right ||
+      event.clientY < box.top || event.clientY > box.bottom)) study.close();
 };
+window.addEventListener('hashchange', syncStudy);
+syncStudy();
