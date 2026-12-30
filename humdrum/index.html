@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Humdrum · Ethan Ortega</title>
-<meta name="description" content="A little rhythm game with a very opinionated bird. Listen for four beats, then echo the rhythm.">
-<link rel="stylesheet" href="game.css">
+<meta name="description" content="Match a bird’s drum fills on snare, kick and hi-hat. Listen, count four, then play it back.">
+<link rel="stylesheet" href="game.css?v=2">
 </head>
 <body data-phase="idle">
 <header><a href="../#drum-room">← Practice room</a><span>EO–09 &nbsp; ✳ &nbsp; SIDE B</span><button id="sound" aria-label="Sound" aria-pressed="true">Sound on</button></header>
@@ -79,15 +79,26 @@
 <div class="panel">
 <div class="meta" id="meta">A call &amp; response game</div>
 <h1 id="title">Humdrum</h1>
-<p id="prompt" aria-live="polite">I hum a rhythm for four beats. You get the next four to play it back.</p>
+<p id="prompt" aria-live="polite">Listen to my drums. After the four-count, play the same sounds back.</p>
 <div id="intro">
-<div class="modes" role="group" aria-label="How to play"><button id="manual" aria-pressed="true">Tap / Space</button><button id="microphone" aria-pressed="false">Mic · Clap</button></div>
-<p class="hint" id="hint">Tap the pad or press Space once for each hum.</p>
+<div class="modes" role="group" aria-label="How to play"><button id="manual" aria-pressed="true">Drum pads</button><button id="microphone" aria-pressed="false">Mic · Clap</button></div>
+<p class="hint" id="hint">Try the pads first. Use F, Space and J, or tap.</p>
 </div>
 <div id="play" hidden>
 <div class="beats" aria-hidden="true"></div>
 <div class="lane" aria-label="Rhythm timeline"><div id="targets"></div><div id="hits"></div><div id="cursor"></div></div>
-<div class="legend"><span>● Bird</span><span>◆ You</span><span id="tempo"></span></div>
+<div class="legend"><span>Top · Bird</span><span>Bottom · You</span><span id="tempo"></span></div>
+</div>
+<div id="pads" role="group" aria-label="Play drums">
+<button data-voice="snare" aria-keyshortcuts="F">
+<svg viewBox="0 0 70 46" aria-hidden="true"><path d="M9 12v21a26 8 0 0 0 52 0V12" fill="#f04836"/><ellipse cx="35" cy="12" rx="26" ry="8"/><path d="M10 29q25 14 50 0M16 20v13m12 -10v13m14 -13v13m12 -16v13" fill="none"/></svg>
+<strong>Snare</strong><kbd>F</kbd></button>
+<button data-voice="kick" aria-keyshortcuts="Space">
+<svg viewBox="0 0 70 46" aria-hidden="true"><circle cx="39" cy="22" r="19"/><circle cx="32" cy="22" r="19" fill="#f45138"/><circle cx="32" cy="22" r="15"/><circle cx="25" cy="27" r="3" fill="#211d22"/><path d="M17 34l-6 8m37 -8l6 8"/></svg>
+<strong>Kick</strong><kbd>Space</kbd></button>
+<button data-voice="hat" aria-keyshortcuts="J">
+<svg viewBox="0 0 70 46" aria-hidden="true"><path d="M35 4v38M9 22Q35 5 61 22Z" fill="#ffbf2f"/><path d="M9 27Q35 36 61 27Z" fill="#ffbf2f"/><circle cx="35" cy="11" r="3"/></svg>
+<strong>Hi-hat</strong><kbd>J</kbd></button>
 </div>
 <div id="report" hidden></div>
 <button class="primary" id="action">Play a round <span>→</span></button>
@@ -95,6 +106,6 @@
 </div>
 </main>
 <footer><span id="counter">01 &nbsp; / &nbsp; Rhythm practice</span><button id="explain" aria-expanded="false" aria-controls="details">How it learns +</button></footer>
-<div id="details" hidden><p>Each round starts on the beat. A small adaptive model keeps separate estimates for beats and offbeats. Each starts with one hit and one miss. A strike within 95 ms counts as a hit for learning. If offbeats lag, you’ll get more practice with them at the intermediate level.</p><p>Score 82 or higher to add difficulty. Below 60, the next round eases up. The score aligns taps in order and penalizes omissions, extra hits and timing errors. Tap and mic timing include device latency, so use the same setup to compare rounds.</p><p>The bird’s voice is synthesized in your browser. Mic mode detects short sounds like claps. No recording is saved or uploaded. Starting over clears the session.</p></div>
-<script src="engine.js"></script><script src="game.js"></script>
+<div id="details" hidden><p>Each round starts on the beat. A small adaptive model keeps separate estimates for beats and offbeats. Each starts with one hit and one miss. A well-timed strike on the right drum counts as a hit for learning. The first two levels give you extra time to land each beat. If offbeats lag, you’ll get more practice with them at the intermediate level.</p><p>Score 82 or higher to add difficulty. Below 60, the next round eases up. The score aligns taps in order and penalizes wrong drums, omissions, extra hits and timing errors. Tap and mic timing include device latency, so use the same setup to compare rounds.</p><p>The drums and humming are synthesized in your browser. Mic mode checks clap timing only. No recording is saved or uploaded. Starting over clears the session.</p></div>
+<script src="engine.js?v=2"></script><script src="game.js?v=2"></script>
 </body></html>
