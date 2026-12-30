@@ -273,7 +273,25 @@ body.running #track{height:clamp(245px,54svh,580px)}
  .scene #bird,body[data-phase=idle] .scene #bird{width:25%}
  h1{font-size:24px}
 }
-</style></head>
+html.embed body{padding:0 3%;display:flow-root}
+.embed footer,.embed details{display:none}
+.embed main{min-height:0;padding:16px 0 22px}
+.embed body:not(.running) #track{height:244px;--size:36px}
+.embed body:not(.running) #bird{max-height:345px}
+@media(max-width:760px){
+ .embed header b{font-size:16px!important}
+ .embed #song{width:auto;flex:1}
+ .embed #pads strong{font-size:13px}
+ .embed body:not(.running) #track{height:210px;--size:30px}
+ .embed body.running main{padding:6px 0}
+}
+@media(max-height:610px){
+ .embed body.running .scene,.embed body.running header{display:none!important}
+ .embed body.running main{display:block;padding:4px 0}
+ .embed body.running #track{height:calc(100svh - 223px)}
+}
+</style>
+<script>if(window.frameElement?.id==='humdrum')document.documentElement.classList.add('embed')</script></head>
 <body data-look="club" data-phase="idle">
 <header><b>Humdrum</b><select id="song" aria-label="Choose song"><option>You Only Live Once</option><option>The Adults Are Talking</option></select><button id="mute">Sound on</button></header>
 <main>
@@ -797,4 +815,19 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&run)cancel()});
 window.addEventListener('pagehide',stop);
 $('song').onchange=selectSong;selectSong();
+if(document.documentElement.classList.contains('embed')){
+ const host=window.frameElement;
+ const fit=()=>{if(!run)host.style.height=Math.ceil(document.body.getBoundingClientRect().height)+'px'};
+ new ResizeObserver(fit).observe(document.body);
+ new MutationObserver(()=>{
+   if(host.classList.contains('playing')===run)return;
+   host.classList.toggle('playing',run);
+   if(run){
+     host.style.removeProperty('height');
+     host.scrollIntoView({block:'center',behavior:'instant'});
+     window.focus();
+   }else fit();
+ }).observe(document.body,{attributes:true,attributeFilter:['class']});
+ fit();
+}
 </script></body></html>
