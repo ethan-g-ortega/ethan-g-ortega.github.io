@@ -49,6 +49,10 @@ content.career.forEach((job,i)=>{
 const study=$('study');
 const studies = [...document.querySelectorAll('[data-case]')];
 function syncStudy() {
+  if (location.hash === '#evaluations') {
+    location.replace('model-evaluation/');
+    return;
+  }
   const link = studies.find(item => item.hash === location.hash);
   if (!link) {
     if (study.open) study.close();

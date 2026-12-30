@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Would a cheaper model miss the brake problem? · Ethan Ortega</title>
+<meta name="description" content="Inside my PAM service-matching experiment. I hand-labeled 500 examples and tested a model in production shadow mode. We rolled it out at about 74% lower inference cost with comparable quality and latency.">
+<style>
+:root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:auto;background:#292929;color:#f1f0ed;font:18px/1.65 'Helvetica Neue',Arial,sans-serif;max-width:1100px;padding:0 clamp(20px,5vw,60px)}
+header,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:24px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:5px}
+a:hover,em,.tag,footer a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header strong{font-size:20px;letter-spacing:-.05em}
+.tag,figcaption,b,button{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.intro{padding:clamp(44px,7vw,80px) 0 40px}
+h1,h2,p,figure,blockquote{margin:0}
+h1,h2{font:400 clamp(44px,6.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+h1{margin:18px 0 24px}
+.intro p{font-size:clamp(19px,2vw,23px);max-width:54ch;color:var(--muted);line-height:1.48}
+section{display:grid;grid-template-columns:23% minmax(0,1fr);gap:4%;padding:44px 0;border-top:1px solid var(--line)}
+section>div{max-width:655px}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:20px}
+p+p,blockquote+p{margin-top:18px}
+blockquote{font:italic 26px/1.35 Georgia,serif;padding-left:18px;border-left:3px solid var(--accent);margin:24px 0}
+figure{background:#1c1c1c;padding:clamp(16px,3vw,30px);border-radius:8px;margin:26px 0}
+figcaption{color:var(--muted)}
+b{display:block;color:var(--muted);margin-bottom:5px}
+code{display:block;font:15px/1.6 var(--mono);overflow-wrap:anywhere;color:#eee}
+small{display:block;font-size:14px;color:var(--muted);margin-top:22px}
+footer{border-top:1px solid var(--line);padding-bottom:60px}
+@media(max-width:720px){section{display:block;padding:32px 0}.tag{display:block;margin-bottom:16px}body{font-size:17px}header strong{font-size:17px}header{font-size:14px}button{font-size:11px;padding:8px 10px}}
+
+
+
+figcaption,.readout{color:var(--accent)}
+.intro p{max-width:61ch}
+.jump{display:flex;flex-wrap:wrap;gap:10px 24px;margin-top:20px;font-size:15px}
+fieldset{border:0;margin:20px 0;padding:0;display:flex;gap:8px;flex-wrap:wrap}
+legend{font-size:15px;padding:0;margin-bottom:10px}
+.choice{cursor:pointer;display:flex;align-items:center;gap:7px;border:1px solid #777;padding:9px 12px;border-radius:6px;font-size:15px}
+.choice:has(:checked){border-color:var(--accent);background:#371f23}
+input{accent-color:var(--accent);margin:0}
+input:focus-visible{outline:2px solid white;outline-offset:4px}
+.bar{margin:16px 0}
+.bar div:first-child,.estimate{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:16px}
+.track{background:#424242;height:15px;margin-top:6px}
+.track span{display:block;height:100%;background:var(--accent)}
+.track .baseline{background:#dddcd7}
+.bar output,.bar strong{font:600 16px var(--mono)}
+#diagnosis{font-size:16px;border-top:1px solid var(--line);padding-top:16px}
+figure p{font-size:17px}
+figure p:first-of-type{margin-top:14px}
+.reference{padding:12px 0;border-block:1px solid var(--line);margin-top:16px}
+.reference b{color:var(--accent)}
+.readout{font:italic clamp(56px,7vw,88px)/1.2 Georgia;letter-spacing:-.06em;display:block}
+.estimate{flex-wrap:wrap;border-top:1px solid var(--line);margin-top:22px;padding-top:18px}
+input[type=range]{width:100%;margin:14px 0;height:24px}
+output{font-variant-numeric:tabular-nums}
+.parity{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;border-top:1px solid var(--line);padding-top:18px;margin-top:24px}.flow{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;padding-top:30px}
+.flow div{border:1px solid #888;padding:14px 8px;font-size:15px;border-radius:5px}
+.flow div:last-child{border-color:var(--accent)}
+.flow div:last-child b{color:var(--accent)}
+.flow:before{content:"";position:absolute;width:51%;height:17px;left:24.5%;top:12px;border:solid #aaa;border-width:1px 1px 0}
+.flow:after{content:"";position:absolute;top:0;left:50%;height:12px;border-left:1px solid #aaa}
+.pipeline{text-align:center}
+.pipeline figcaption{margin-bottom:14px}
+@media(max-width:460px){.flow{gap:6px}.flow div{font-size:14px}.flow b{font-size:11px}.bar div:first-child{font-size:15px}}
+</style>
+</head>
+<body>
+<header><strong>Ethan Ortega</strong><a href="../#cases">← Case studies</a></header>
+<main>
+<article>
+<div class="intro">
+<span class="tag">PAM &nbsp; / &nbsp; Model evaluation</span>
+<h1>Would a cheaper model miss <em>the brake problem?</em></h1>
+<p>At PAM, we rolled out a service-matching model that cut inference cost by about 74% while matching the previous model’s results and latency in testing. Getting comfortable with that decision took 500 hand-labeled examples and a question about squeaky brakes.</p>
+<nav class="jump"><a href="#workbench">Try the scoring example ↓</a><a href="#cost">See the cost comparison ↓</a></nav>
+</div>
+<section>
+<span class="tag">01 / Hypothesis</span>
+<div>
+<h2>The second half of the sentence</h2>
+<blockquote>“I need an oil change. Oh, and the brakes have been squeaking.”</blockquote>
+<p>Imagine the agent books the oil change. The API accepts the request. The customer gets a confirmation. Unless someone compares the booking with the original call, everything looks fine.</p>
+<p>Then the customer shows up expecting someone to look at the brakes, and the shop has only set aside time for an oil change.</p>
+<p>At PAM, I owned the service matcher. It translated what a caller said into the service codes a dealership could actually book. I wanted to know whether we could spend less on inference and still capture all the work a caller requested, especially when they mentioned several things at once.</p>
+</div>
+</section>
+<section>
+<span class="tag">02 / Controls</span>
+<div>
+<h2>I started by writing the answer key</h2>
+<p>I hand-labeled 500 examples to establish ground truth. The tricky part was deciding how far the model could go beyond the caller’s words. In the example above, I’d expect a brake inspection. The caller hasn’t told us they need new brake pads.</p>
+<p>I treated the comparison like a science experiment. If I changed the prompt, the dealership’s service list and the model together, I wouldn’t know which change explained a better score. So I isolated the model as the variable. I kept the request, dealership context and grading rules the same on both sides.</p>
+<p>I built a custom workbench to run those comparisons. I could score outputs against the labels, inspect individual mistakes and rerun the evaluation in continuous integration when something changed.</p>
+<p>The cases I cared about most were the ones where the models disagreed. Suppose the candidate fixes one wrong answer and breaks a different one. The overall score stays flat. I still want to know which customer just lost a brake inspection.</p>
+</div>
+</section>
+<section id="workbench">
+<span class="tag">03 / Workbench</span>
+<div>
+<h2>A model can be right about everything it returns and still miss half the job</h2>
+<p>Try grading the oil change example. Start with only the oil change selected. Add the inspection, then see what happens if the model also books a repair the caller never asked for.</p>
+<figure>
+<figcaption>Figure 1 &nbsp; / &nbsp; Interactive scoring example</figcaption>
+<p>“I need an oil change. Oh, and the brakes have been squeaking.”</p>
+<div class="reference"><b>Hand-labeled answer for this example</b>Oil change + brake inspection</div>
+<fieldset><legend>Choose the model’s output</legend>
+<label class="choice"><input type="checkbox" checked>Oil change</label>
+<label class="choice"><input type="checkbox">Brake inspection</label>
+<label class="choice"><input type="checkbox">Replace pads</label>
+</fieldset>
+<div class="bar"><div>Precision <output id="precision">100%</output></div><div class="track"><span id="precBar" style="width:100%"></span></div></div>
+<div class="bar"><div>Recall <output id="recall">50%</output></div><div class="track"><span id="recBar" style="width:50%"></span></div></div>
+<p id="diagnosis" aria-live="polite">The oil change is correct. The brake inspection is missing.</p>
+<small>Interactive illustration using a fictional service list. These scores describe one example, not PAM’s model results.</small>
+</figure>
+<p>Precision asks how much of what we booked was justified. Recall asks how much of the requested work we captured. A missing inspection and an extra repair can both ruin a booking, but they call for different fixes.</p>
+</div>
+</section>
+<section>
+<span class="tag">04 / Calibration</span>
+<div>
+<h2>Who grades the grader?</h2>
+<p>My evaluation harness used an LLM judge and a rubric that scored separate dimensions of the answer. I spot-checked the judge’s decisions against my hand labels. If I disagreed with a score, I had two things to investigate. Did the matcher get the service wrong, or did the judge give it credit for the wrong reason?</p>
+<p>Consider a judge that sees “brakes” in both the label and the prediction. Would it accept a pad replacement in place of an inspection? That’s the kind of distinction I wanted to settle before trusting a comparison between models.</p>
+</div>
+</section>
+<section>
+<span class="tag">05 / Production</span>
+<div>
+<h2>Test on live requests without touching the booking</h2>
+<p>I ran the candidate in shadow mode alongside the production matcher. Real requests let me compare how the models handled the language people used on calls and how long each took to respond. Only the production result could affect an appointment.</p>
+<figure class="pipeline">
+<figcaption>Production shadow test</figcaption>
+<div>Same incoming service request</div>
+<div class="flow">
+<div><b>Production model</b>Result goes to the scheduling flow</div>
+<div><b>Shadow model</b>Result goes to evaluation only</div>
+</div>
+</figure>
+<p>Latency mattered because someone was waiting on the phone. An answer can earn full marks on the rubric and still take too long to be useful in conversation. That was a separate question from what the model cost.</p>
+</div>
+</section>
+<section id="cost">
+<span class="tag">06 / Results</span>
+<div>
+<h2>We rolled out the cheaper model</h2>
+<p>The candidate matched the production model’s service-matching results and latency in our comparison. It cost about 74% less in inference. That combination gave us the confidence to make the switch.</p>
+<figure>
+<figcaption>Figure 2 &nbsp; / &nbsp; Shadow test results</figcaption>
+<span class="readout">−74%</span>
+<p>Estimated inference cost for equivalent work</p>
+<div class="bar"><div>Production baseline <strong>100</strong></div><div class="track"><span class="baseline" style="width:100%"></span></div></div>
+<div class="bar"><div>Candidate <strong>≈26</strong></div><div class="track"><span style="width:26%"></span></div></div>
+<div class="parity"><div><b>Matching quality</b>On par</div><div><b>Response latency</b>On par</div></div>
+<small>Baseline cost is indexed to 100. Quality and latency are qualitative comparisons from the evaluation. The cost reduction applies to service-matching inference only.</small>
+</figure>
+<p>A dollar’s worth of matching on the old model cost about 26 cents on the new one. The effect scales with how often the matcher runs.</p>
+<figure>
+<figcaption>Figure 3 &nbsp; / &nbsp; What that could save</figcaption>
+<label class="estimate" for="spend">Example monthly inference spend <output id="budget" for="spend">$5,000</output></label>
+<input type="range" id="spend" min="100" max="10000" step="100" value="5000">
+<div class="bar"><div>New monthly cost <output id="newCost">$1,300</output></div><div class="track"><span class="baseline" id="newBar" style="width:13%"></span></div></div>
+<div class="bar"><div>Monthly savings <output id="savings">$3,700</output></div><div class="track"><span id="saveBar" style="width:37%"></span></div></div>
+<small>Hypothetical budget at constant volume and pricing, with a $10,000 chart maximum. This is a projection, not PAM’s actual spend.</small>
+</figure>
+<p>The workbench was the part I could reuse. The next time a model looked promising, I had 500 examples, a way to check the judge and a production comparison that kept the candidate out of the booking path.</p>
+<p>And I knew which case I’d open first. Did we remember the brakes?</p>
+</div>
+</section>
+</article>
+</main>
+<footer><a href="../service-engine/">Inside PAM Service Engine ↗</a><a href="../integration-visibility/">How we investigated failed calls ↗</a></footer>
+<script>
+const get = id => document.getElementById(id);
+const codes = [...document.querySelectorAll('.choice input')];
+function grade() {
+  const [oil, inspection, extra] = codes.map(input => input.checked);
+  const correct = Number(oil) + Number(inspection);
+  const count = correct + Number(extra);
+  const precision = count ? Math.round(100 * correct / count) : 0;
+  get('precision').textContent = count ? precision + '%' : 'N/A';
+  get('precBar').style.width = precision + '%';
+  get('recall').textContent = correct * 50 + '%';
+  get('recBar').style.width = correct * 50 + '%';
+  const parts = [];
+  if (!count) parts.push('No services returned. Precision is undefined.');
+  if (!oil) parts.push('The oil change is missing.');
+  if (!inspection) parts.push('The brake inspection is missing.');
+  if (extra) parts.push('Pad replacement adds a repair the caller didn’t request.');
+  get('diagnosis').textContent = parts.join(' ') || 'Exact match. Both requested services are covered, with no extra repair.';
+}
+codes.forEach(input => input.addEventListener('change', grade));
+const money = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0});
+function calculate(){
+  const amount = Number(get('spend').value);
+  get('budget').textContent = money.format(amount);
+  get('spend').setAttribute('aria-valuetext',money.format(amount));
+  for (const [label,bar,share] of [['newCost','newBar',0.26],['savings','saveBar',0.74]]) {
+    get(label).textContent = money.format(amount * share);
+    get(bar).style.width = amount * share / 100 + '%';
+  }
+}
+get('spend').addEventListener('input',calculate);
+grade();
+calculate();
+</script>
+</body>
+</html>

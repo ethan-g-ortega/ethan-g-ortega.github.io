@@ -47,7 +47,7 @@ window.SITE_CONTENT = {
       ],
       [
         "Model evaluation",
-        "I built a CI evaluation harness for service matching. In shadow tests, a candidate model had an estimated 74% lower inference cost."
+        "I built a service-matching evaluation workbench and ran production shadow tests. We rolled out a model that cut inference cost by about 74% with comparable quality and latency."
       ]
     ],
     "stack": "TypeScript · REST APIs / webhooks · AWS Lambda · DynamoDB · CloudWatch · Vitest · Feature flags · LLM evaluations"

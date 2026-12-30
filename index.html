@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ethan Ortega — Software Engineer · AI Agents &amp; Integrations</title>
 <meta name="description" content="I built voice AI integrations across six dealership systems and tested service matching on 500 labeled examples. Now I’m building a tattoo shop assistant.">
-<link rel="stylesheet" href="style.css?v=b25d5bebfd16">
+<link rel="stylesheet" href="style.css?v=9fcb6309ed50">
 <link rel="stylesheet" href="playground.css?v=a7b5414e2300">
 <link rel="stylesheet" href="kit.css?v=42c8c805e3a6">
 </head>
@@ -81,6 +81,15 @@
 </section>
 <section id="cases" class="block">
   <div class="section-title"><span class="number">01</span><h2>Case studies</h2><i></i></div>
+  <a class="experiment" href="model-evaluation/">
+    <div>
+      <span class="label">PAM &nbsp; / &nbsp; Model evaluation</span>
+      <h3>Would a cheaper model miss the brake problem?</h3>
+      <p>I hand-labeled 500 examples and built a workbench to compare models. We rolled out the cheaper one after it matched quality and latency in shadow testing.</p>
+      <strong>Explore the experiment ↗</strong>
+    </div>
+    <div class="cost-art"><em>−74%</em><span>Service-matching inference cost</span></div>
+  </a>
   <div class="features">
   <a class="feature-story" href="integration-visibility/">
     <svg aria-hidden="true" viewBox="0 0 160 96" fill="none" stroke="currentColor" stroke-width="3">
@@ -117,13 +126,6 @@
       <h3>Why did the agent say “nothing available”?</h3>
       <p>I investigated booking failures across roughly 114 dealership locations and rolled out a configuration fix in stages.</p>
       <a href="#integrations" data-case="connect">Trace the booking ↗</a>
-    </article>
-    <article>
-      <div class="art eval"><span>−74%</span><small>Estimated inference cost in shadow tests</small></div>
-      <div class="label">PAM &nbsp; / &nbsp; Model evaluation</div>
-      <h3>Would a cheaper model miss the brake problem?</h3>
-      <p>I built a CI evaluation with 500 labeled examples to catch service requests the model missed.</p>
-      <a href="#evaluations" data-case="eval">Read the evaluation ↗</a>
     </article>
     <article>
       <div class="art ink" aria-hidden="true"><span>Madd<br>Tatterz</span></div>
@@ -269,17 +271,7 @@
   <p><a href="service-engine/">How we built PAM Service Engine ↗</a></p>
   <a href="#projects">Try a failed booking in the simulator ↓</a>
 </template>
-<template id="eval">
-  <div class="label">Ethan Ortega · PAM / Model evaluation</div><h2>Would a cheaper model miss the brake problem?</h2>
-  <p>“I need an oil change and the brakes are squeaking.” A service matcher that returns only the oil change can give the customer an appointment that’s too short. I needed to test how often a less expensive model would miss work like this.</p>
-  <h3>Define a good answer</h3>
-  <p>I built a test harness around 500 labeled examples. The rubric checked how well the model mapped a caller’s words to the dealership’s service codes, including requests for multiple services.</p>
-  <h3>Check the judge</h3>
-  <p>I compared the automated judge’s scores with manual spot checks. Running the evaluation in CI gave us a repeatable way to check for regressions as we tried other models.</p>
-  <h3>Compare cost in shadow testing</h3>
-  <p>We evaluated a candidate alongside the existing model without letting it change live appointments. Its estimated inference cost was about 74% lower. That figure comes from the evaluation. Production savings would depend on live traffic, accuracy and latency.</p>
-</template>
-<script src="content.js?v=70e98e6b7bfe"></script><script src="engine.js?v=48fb32a4a298"></script><script src="app.js?v=6223245b74b7"></script>
-<script src="portfolio.js?v=9711a82ae987"></script><script src="drums.js?v=054fec7e64bb"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
+<script src="content.js?v=c431e10ca390"></script><script src="engine.js?v=48fb32a4a298"></script><script src="app.js?v=6223245b74b7"></script>
+<script src="portfolio.js?v=418c8f7ae838"></script><script src="drums.js?v=054fec7e64bb"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
 </body>
 </html>
