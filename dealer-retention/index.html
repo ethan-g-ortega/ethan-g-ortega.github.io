@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I helped keep a dealership that was ready to leave · Ethan Ortega</title>
+<meta name="description" content="A duplicate customer record put a PAM dealership at risk. I traced the booking, worked with the integration partner and flew to Arizona to learn how the service desk worked.">
+<style>
+:root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:auto;background:#292929;color:#f1f0ed;font:18px/1.65 'Helvetica Neue',Arial,sans-serif;max-width:1100px;padding:0 clamp(20px,5vw,60px)}
+header,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:24px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:5px}
+a:hover,em,.tag,footer a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header strong{font-size:20px;letter-spacing:-.05em}
+.tag,figcaption,b,button{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.intro{padding:clamp(44px,7vw,80px) 0 40px}
+h1,h2,p,figure,blockquote{margin:0}
+h1,h2{font:400 clamp(44px,6.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+h1{margin:18px 0 24px}
+.intro p{font-size:clamp(19px,2vw,23px);max-width:54ch;color:var(--muted);line-height:1.48}
+section{display:grid;grid-template-columns:23% minmax(0,1fr);gap:4%;padding:44px 0;border-top:1px solid var(--line)}
+section>div{max-width:655px}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:20px}
+p+p,blockquote+p{margin-top:18px}
+blockquote{font:italic 26px/1.35 Georgia,serif;padding-left:18px;border-left:3px solid var(--accent);margin:24px 0}
+figure{background:#1c1c1c;padding:clamp(16px,3vw,30px);border-radius:8px;margin:26px 0}
+figcaption{color:var(--muted)}
+b{display:block;color:var(--muted);margin-bottom:5px}
+code{display:block;font:15px/1.6 var(--mono);overflow-wrap:anywhere;color:#eee}
+small{display:block;font-size:14px;color:var(--muted);margin-top:22px}
+footer{border-top:1px solid var(--line);padding-bottom:60px}
+@media(max-width:720px){section{display:block;padding:32px 0}.tag{display:block;margin-bottom:16px}body{font-size:17px}header strong{font-size:17px}header{font-size:14px}button{font-size:11px;padding:8px 10px}}
+
+
+.trace{margin:16px 0 0;padding:0;list-style:none}
+.trace li{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 14px;padding:12px 0;border-bottom:1px solid var(--line);font-size:16px}
+.trace code{font-weight:600}
+.trace li:last-child code,figcaption{color:var(--accent)}
+</style>
+</head>
+<body>
+<header><strong>Ethan Ortega</strong><a href="../#cases">← Case studies</a></header>
+<main>
+<article>
+<div class="intro">
+<span class="tag">PAM &nbsp; / &nbsp; Field engineering</span>
+<h1>How I helped keep a dealership that was <em>ready to leave</em></h1>
+<p>A dealership in Arizona gave our Customer Success manager an ultimatum. PAM had to stop creating duplicate customer profiles or they were leaving. Then the dealer gave us the best clue in the whole investigation.</p>
+<blockquote>When their receptionists booked the same customers, it didn’t happen.</blockquote>
+</div>
+<section>
+<span class="tag">01 / The escalation</span>
+<div>
+<h2>What counted as a successful booking?</h2>
+<p>I worked on PAM’s dealership integrations, so I was the first engineer to get the escalation. Why were we creating a new profile for someone the dealer already knew?</p>
+<p>The appointment was making it onto the calendar. Meanwhile, the people at the service desk were left sorting out which profile belonged to the customer in front of them. Their requirement was simple. A returning customer’s appointment had to land on their existing record, just as it did when a receptionist booked it.</p>
+<p>I pulled the affected bookings from our logs and checked the requests against our integration partner’s API documentation. We’d collected the required fields. The payloads matched the contract. We’d even sent the correct customer ID.</p>
+<p>Then I looked up the appointment we’d just created and checked which customer it belonged to.</p>
+<figure>
+<figcaption>One appointment, two customer IDs</figcaption>
+<ol class="trace">
+<li>Existing customer record <code>C-1842</code></li>
+<li>Customer ID sent by PAM <code>C-1842</code></li>
+<li>Profile linked to the appointment <code>TEMP-907</code></li>
+</ol>
+<small>Illustrative IDs showing the mismatch I found in the logs.</small>
+</figure>
+<p>It was a temporary profile. PAM hadn’t created it. I could show that the ID changed somewhere between the booking request and the appointment lookup. I couldn’t yet tell the dealer why.</p>
+</div>
+</section>
+<section>
+<span class="tag">02 / Vendor investigation</span>
+<div>
+<h2>Where did the temporary ID come from?</h2>
+<p>I scheduled a meeting with our integration partner and brought multiple examples. For each one, I could show the customer ID we sent, the relevant part of their documentation and the different ID I got back when I read the appointment.</p>
+<p>That gave us a specific question to work through together. What could cause a booking for an existing customer to end up attached to a temporary profile?</p>
+<p>The partner walked me through issues in their system and in systems they depended on. Across those conversations and the bookings I’d reviewed, a pattern emerged around inconsistent records in the dealership management system (DMS) and older systems that were difficult to maintain.</p>
+<p>A permanent fix would take time and work from other teams. The dealer still had a service desk to run the next morning.</p>
+</div>
+</section>
+<section>
+<span class="tag">03 / On site</span>
+<div>
+<h2>I flew to Arizona</h2>
+<p>I went back to the dealer’s first observation. Their receptionists could book these customers without leaving a duplicate behind. I wanted to understand what the staff could see and do during a booking that I couldn’t see in an API request.</p>
+<p>At the dealership, I let the team walk me through a booking before I explained what I’d found. I wanted to know how they identified returning customers and where a mistake would leave someone at the desk doing extra work.</p>
+<p>With the vendor, I’d led with the payload. With the dealer, I started with what their staff was seeing. We’d found the existing customer and sent that record with the booking, but the appointment had come back under a temporary profile. That explained why they were seeing two records even when PAM had the right information.</p>
+<p>I showed the team how to reduce the chances of it happening again while we worked with our partner. I was clear about what we were still investigating and why I couldn’t give them a date for a permanent fix.</p>
+</div>
+</section>
+<section>
+<span class="tag">04 / Outcome</span>
+<div>
+<h2>The dealership stayed with PAM.</h2>
+<p>I brought what I’d learned about the partner integration and the dealer’s workflow back to our onboarding team. There was a question worth asking the next dealership before it went live.</p>
+<blockquote>When a returning customer books, how do you know the appointment landed on the right profile?</blockquote>
+<p>The next time I test a dealership integration, I want to see the last step through the receptionist’s eyes. When they open the customer’s existing profile, is the appointment there?</p>
+</div>
+</section>
+</article>
+</main>
+<footer><a href="../service-engine/">Inside PAM Service Engine ↗</a><a href="../#integrations">More integration work ↗</a></footer>
+</body>
+</html>
