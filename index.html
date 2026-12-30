@@ -7,7 +7,7 @@
 <meta name="description" content="At PAM, I built and maintained voice AI integrations for a platform serving 500+ dealerships. Explore my work on agent reliability, model evaluation and operations.">
 <link rel="stylesheet" href="style.css?v=c156d5920ed3">
 <link rel="stylesheet" href="playground.css?v=a7b5414e2300">
-<link rel="stylesheet" href="kit.css?v=42c8c805e3a6">
+<link rel="stylesheet" href="kit.css?v=a1e6fdc18a34">
 </head>
 <body id="top">
 <a href="#career" class="skip">Skip to experience</a>
@@ -201,14 +201,20 @@
   </div>
   <h3>Postcards</h3><div id="places"></div>
   <div id="drum-room">
-    <h3>The practice room</h3><p>Tap a pad to start. Play the snare with F, the hi-hat with J and the kick with Space. Press Escape to stop using the keyboard.</p>
-
+    <div class="room-title">
+      <h3>The practice <em>room.</em></h3>
+      <p>I played my first recital three months in. Your turn.</p>
+    </div>
 <div class="drum-app" tabindex="0" aria-label="Interactive drum kit. F snare, J closed hi-hat, Space kick. R high tom, U low tom, E crash, I ride, K open hi-hat. Click the kit to enable keyboard play. Escape exits.">
-<div class="kit-toolbar"><span class="kit-title">EO–08 / DRUM MACHINE</span><label>VOLUME <input id="kit-volume" type="range" min="0" max="100" value="60"></label><label>BPM <input id="kit-bpm" type="number" min="40" max="240" value="100"></label>
-<button id="metronome" type="button" aria-pressed="false">Start metronome</button></div>
-<div class="keyboard-guide"><span>LEFT HAND <kbd>F</kbd> Snare</span><span>THUMBS <kbd>Space</kbd> Kick</span><span>RIGHT HAND <kbd>J</kbd> Hi-hat</span></div><p class="secret-groove-hint"><span>PSST… THERE’S A SECRET TRACK.</span> Try kick → closed hat → snare → closed hat → open hat → snare.<br><span class="groove-keys"><kbd>Space</kbd> → <kbd>J</kbd> → <kbd>F</kbd> → <kbd>J</kbd> → <kbd>K</kbd> → <kbd>F</kbd></span></p>
+<div class="kit-toolbar">
+  <span class="kit-title"><i aria-hidden="true"></i> EO–08 &nbsp; / &nbsp; SIDE B</span>
+  <label>Volume <input id="kit-volume" type="range" min="0" max="100" value="60"></label>
+  <label><input id="kit-bpm" type="number" min="40" max="240" value="100"> BPM</label>
+  <button id="metronome" type="button" aria-pressed="false">Start metronome</button>
+  <div class="beat-lights" aria-label="Metronome beat indicator"><i></i><i></i><i></i><i></i></div>
+</div>
 <div class="kit-stage" role="group" aria-label="Drum kit">
-<div class="kit-rings" aria-hidden="true"></div>
+<div class="kit-print" aria-hidden="true"></div>
 <button class="drum cymbal crash" data-drum="crash" type="button"><kbd>E</kbd><strong>CRASH</strong></button>
 <button class="drum cymbal ride" data-drum="ride" type="button"><kbd>I</kbd><strong>RIDE</strong></button>
 <button class="drum tom high-tom" data-drum="high" type="button"><kbd>R</kbd><strong>HIGH TOM</strong></button>
@@ -216,9 +222,15 @@
 <button class="drum cymbal closed-hat" data-drum="hat" type="button"><kbd>J</kbd><strong>CLOSED HAT</strong></button>
 <button class="drum cymbal open-hat" data-drum="open" type="button"><kbd>K</kbd><strong>OPEN HAT</strong></button>
 <button class="drum snare" data-drum="snare" type="button"><kbd>F</kbd><strong>SNARE</strong></button>
-<button class="drum kick" data-drum="kick" type="button"><kbd>SPACE</kbd><strong>KICK</strong><span>MAKE SOME NOISE</span></button></div>
+<button class="drum kick" data-drum="kick" type="button"><kbd>SPACE</kbd><strong>KICK</strong></button></div>
 <div class="kit-bottom">
-<div class="beat-lights" aria-label="Metronome beat indicator"><i></i><i></i><i></i><i></i></div><span id="kit-status" role="status">Ready when you are. Sound starts when you play.</span><span>SYNTHESIZED / STEREO OUT</span></div></div>
+  <span id="kit-status" role="status">Click the kit, then try F, J and Space.</span>
+  <canvas id="kit-scope" width="480" height="72" aria-hidden="true"></canvas>
+  <span class="kit-escape">Esc to leave the kit</span>
+</div></div>
+<details class="kit-secret"><summary>There’s a secret track hiding in here.</summary>
+<p>Play kick, closed hat, snare, closed hat, open hat, snare.</p>
+<span class="groove-keys"><kbd>Space</kbd> → <kbd>J</kbd> → <kbd>F</kbd> → <kbd>J</kbd> → <kbd>K</kbd> → <kbd>F</kbd></span></details>
   </div>
 </section>
 </main>
@@ -265,6 +277,6 @@
   <a href="#projects">Try a failed booking in the simulator ↓</a>
 </template>
 <script src="content.js?v=e643e503c4e7"></script><script src="engine.js?v=48fb32a4a298"></script><script src="app.js?v=6223245b74b7"></script>
-<script src="portfolio.js?v=418c8f7ae838"></script><script src="drums.js?v=054fec7e64bb"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
+<script src="portfolio.js?v=418c8f7ae838"></script><script src="drums.js?v=78e29117107c"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
 </body>
 </html>
