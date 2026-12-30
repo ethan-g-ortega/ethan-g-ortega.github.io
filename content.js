@@ -43,7 +43,7 @@ window.SITE_CONTENT = {
       ],
       [
         "Troubleshooting",
-        "I led integration triage with the operations team and built tools and guides so they could trace calls across CloudWatch and DynamoDB, resolve configuration issues and escalate bugs."
+        "I managed an operations team and held weekly office hours to coach my direct reports on troubleshooting and dealer communication. I built a dashboard with simplified call logs and a custom agent environment that linked issues to runbooks."
       ],
       [
         "Model evaluation",

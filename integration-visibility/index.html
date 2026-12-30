@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>How I gave my ops team visibility into failed calls · Ethan Ortega</title>
-<meta name="description" content="At PAM, I led integration triage and built tools so operations could trace a voice booking across CloudWatch and DynamoDB. Try three examples of the same complaint.">
+<meta name="description" content="How I managed an operations team at PAM, built a call investigation dashboard and used weekly office hours to coach my team through difficult dealer conversations.">
 <style>
 :root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
 *{box-sizing:border-box}
@@ -62,7 +62,7 @@ button[aria-pressed=true]{background:var(--accent);color:#1c1c1c;border-color:va
 <span class="tag">01 / The team</span>
 <div>
 <h2>Every call could turn into an engineering ticket</h2>
-<p>At PAM, I built integrations, handled production emergencies and shipped features for dealerships. I also led the operations team’s day-to-day triage of integration issues. They could change dealership configurations, update the voice agent’s instructions and manage settings in the dealership management system (DMS).</p>
+<p>As an integrations engineer at PAM, I built dealership features and handled production emergencies. I also managed a team of operations specialists. They handled dealership configurations, updated the voice agent’s instructions and managed settings in the dealership management system (DMS).</p>
 <p>PAM served more than 500 dealerships. The integration layer I worked on connected over 175 locations to their scheduling systems. Even two stores using the same software could disagree about what counted as an opening.</p>
 <p>Take a Friday morning oil change. One store might take a walk-in. Another might need a day’s notice. Add a loaner and a preferred advisor, and a calendar full of openings can shrink to zero.</p>
 <p>My team knew how to change those rules. The hard part was figuring out which rule, if any, had affected a particular call. If they had to ask me to dig through the logs every time, I was still doing the first round of every investigation.</p>
@@ -72,8 +72,8 @@ button[aria-pressed=true]{background:var(--accent);color:#1c1c1c;border-color:va
 <span class="tag">02 / The tooling</span>
 <div>
 <h2>Follow one call all the way through</h2>
-<p>I built a toolkit for investigating calls and wrote guides for the issues operations could resolve. I wanted anyone on the team to be able to answer one question. At what point, if any, did the request stop matching what the caller asked for?</p>
-<p>A transcript tells you the caller asked for a loaner. DynamoDB held the information our system remembered about the call. CloudWatch logs let us trace what happened when the integration went to check availability. Looking at those together could tell us whether the request for a loaner survived the trip.</p>
+<p>I built a dashboard that gave my team a simplified view of the call logs. I also built a custom agent environment that linked the issue under investigation to the relevant runbook. My team already had procedures for common problems. I wanted those instructions within reach while they were looking at the evidence.</p>
+<p>A transcript tells you the caller asked for a loaner. DynamoDB held the information our system remembered about the call. CloudWatch logs let us trace what happened when the integration went to check availability. Putting those records side by side let the team check whether the request for a loaner survived the trip.</p>
 <p>I also instrumented the engine using CloudWatch Embedded Metric Format. I wrote structured logs for call summaries, clarification requests, model calls, DMS operations, warnings and errors. CloudWatch could extract metrics from those events without a separate <code style="display:inline">PutMetricData</code> call in the booking flow.</p>
 <p>That gave me two ways into a problem. I could start with one dealer’s complaint and trace a single booking, or look across calls for a pattern worth investigating.</p>
 </div>
@@ -94,6 +94,7 @@ button[aria-pressed=true]{background:var(--accent);color:#1c1c1c;border-color:va
 <div><b>Caller</b><span id="caller">“Can I come in for an oil change this afternoon?”</span></div>
 <div><b>What the team finds</b><span id="finding">The store accepts same-day oil changes. The active configuration blocks appointments less than 24 hours out.</span><code id="trace">Store policy → same day · Config → 24h</code></div>
 <div><b id="owner">Operations · Update the setting</b><span id="action">Confirm the policy with the dealer, correct the lead time for that service and check the same request again.</span></div>
+<div><b>Example reply to the dealer</b><span id="reply">“We found a 24-hour buffer on oil changes. Once we confirm your same-day policy, we’ll update that setting and test it. Are there any other services you’d like us to check for the same restriction?”</span></div>
 </div>
 <small>Illustrative scenarios based on scheduling issues I investigated. The dialogue, settings and traces are fictional.</small>
 </figure>
@@ -104,11 +105,13 @@ button[aria-pressed=true]{background:var(--accent);color:#1c1c1c;border-color:va
 <section>
 <span class="tag">04 / Leadership</span>
 <div>
-<h2>What I wanted to hear from my team</h2>
-<p>The most useful escalation I could get was something like this.</p>
+<h2>What we worked on in weekly office hours</h2>
+<p>I held office hours every week for my direct reports. They brought questions about calls and dealer requests. I’d explain how the integration worked, what they could check themselves and how to talk through the answer with a service manager.</p>
+<p>Take the advisor example above. My team could explain why four openings disappeared. The extra step was to ask the dealer what they wanted PAM to do the next time a caller’s preferred advisor was booked. Should it offer a different day with that advisor, or ask whether the caller would see someone else?</p>
+<p>That’s the kind of follow-up I coached my team to offer. It gives the dealer a chance to make a decision about the next call while we’re still talking about this one.</p>
+<p>I also wanted my team to know when to pull me in. Here’s an example of the kind of escalation that helped me get to work right away.</p>
 <blockquote>“The caller asked for a loaner. It’s in call memory. By the time we asked the dealer for openings, the code was gone.”</blockquote>
-<p>That’s a much better starting point than “PAM says there’s nothing available.” My team could explain what happened to the dealer, handle the settings they owned and bring me a specific failure when the code needed attention.</p>
-<p>I still owned the integration when something broke. But a dealer who needed a lead time changed shouldn’t have to wait for me to finish debugging a provider outage. That’s why I put as much care into the tools my team used to investigate a booking as I did into the code that made it.</p>
+<p>When someone on my team still needed help after working through the evidence and the runbook, I took it seriously. They’d already narrowed down the failure. I could start investigating the missing code while they kept the dealer informed.</p>
 </div>
 </section>
 </article>
@@ -116,19 +119,21 @@ button[aria-pressed=true]{background:var(--accent);color:#1c1c1c;border-color:va
 <footer><a href="../dealer-retention/">The dealership that nearly left ↗</a><a href="../service-engine/">Inside PAM Service Engine ↗</a></footer>
 <script>
 const choices = document.querySelectorAll('.choices button');
-const fields = ['caller','finding','trace','owner','action'].map(id => document.getElementById(id));
+const fields = ['caller','finding','trace','owner','action','reply'].map(id => document.getElementById(id));
 const examples = [
   fields.map(field => field.textContent),
   ['“I’ll need a loaner while you work on the car.”',
    'The caller’s transportation preference is present in call memory. The request to the scheduling provider has lost the loaner code.',
    'Call memory → loaner · Provider request → missing',
    'Engineering · Trace the missing field',
-   'Escalate with the call reference and the two conflicting records. Trace the code through the adapter to find where it disappeared before changing any dealer settings.'],
+   'Escalate with the call reference and the two conflicting records. Trace the code through the adapter to find where it disappeared before changing any dealer settings.',
+   '“PAM heard the loaner request, but it went missing during the availability check. I’ve sent the call details to engineering. In the meantime, could your team confirm a loaner for this customer before they arrive?”'],
   ['“I only want to book with my usual advisor.”',
    'The calendar shows openings with other advisors. The requested advisor is fully booked, and the caller explicitly asked to stay with them.',
    'All advisors → 4 openings · Requested advisor → 0',
    'Operations · Explain the constraint',
-   'Keep the advisor rule in place. Explain why the openings didn’t qualify and check whether the agent made that distinction clear to the caller.']
+   'Keep the advisor rule in place. Explain why the openings didn’t qualify and check whether the agent made that distinction clear to the caller.',
+   '“The four openings were with other advisors. Your customer asked to stay with their usual advisor, who was booked. Would you like PAM to ask callers if they’re open to someone else when that happens?”']
 ];
 choices.forEach((button,index) => button.addEventListener('click', () => {
   choices.forEach(item => item.setAttribute('aria-pressed',String(item === button)));
