@@ -43,7 +43,7 @@ window.SITE_CONTENT = {
       ],
       [
         "Troubleshooting",
-        "I built tools that let operations trace a call through CloudWatch and DynamoDB. I also wrote guides for the issues they could resolve themselves."
+        "I led integration triage with the operations team and built tools and guides so they could trace calls across CloudWatch and DynamoDB, resolve configuration issues and escalate bugs."
       ],
       [
         "Model evaluation",

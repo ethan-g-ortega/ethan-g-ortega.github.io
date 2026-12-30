@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How I gave my ops team visibility into failed calls · Ethan Ortega</title>
+<meta name="description" content="At PAM, I led integration triage and built tools so operations could trace a voice booking across CloudWatch and DynamoDB. Try three examples of the same complaint.">
+<style>
+:root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:auto;background:#292929;color:#f1f0ed;font:18px/1.65 'Helvetica Neue',Arial,sans-serif;max-width:1100px;padding:0 clamp(20px,5vw,60px)}
+header,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:24px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:5px}
+a:hover,em,.tag,footer a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header strong{font-size:20px;letter-spacing:-.05em}
+.tag,figcaption,b,button{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.intro{padding:clamp(44px,7vw,80px) 0 40px}
+h1,h2,p,figure,blockquote{margin:0}
+h1,h2{font:400 clamp(44px,6.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+h1{margin:18px 0 24px}
+.intro p{font-size:clamp(19px,2vw,23px);max-width:54ch;color:var(--muted);line-height:1.48}
+section{display:grid;grid-template-columns:23% minmax(0,1fr);gap:4%;padding:44px 0;border-top:1px solid var(--line)}
+section>div{max-width:655px}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:20px}
+p+p,blockquote+p{margin-top:18px}
+blockquote{font:italic 26px/1.35 Georgia,serif;padding-left:18px;border-left:3px solid var(--accent);margin:24px 0}
+figure{background:#1c1c1c;padding:clamp(16px,3vw,30px);border-radius:8px;margin:26px 0}
+figcaption{color:var(--muted)}
+b{display:block;color:var(--muted);margin-bottom:5px}
+code{display:block;font:15px/1.6 var(--mono);overflow-wrap:anywhere;color:#eee}
+small{display:block;font-size:14px;color:var(--muted);margin-top:22px}
+footer{border-top:1px solid var(--line);padding-bottom:60px}
+@media(max-width:720px){section{display:block;padding:32px 0}.tag{display:block;margin-bottom:16px}body{font-size:17px}header strong{font-size:17px}header{font-size:14px}button{font-size:11px;padding:8px 10px}}
+
+
+
+figcaption,.result b{color:var(--accent)}
+.choices{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+button{line-height:1.4;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;color:inherit;background:transparent;border:1px solid #888;border-radius:25px;padding:11px 15px}
+button[aria-pressed=true]{background:var(--accent);color:#1c1c1c;border-color:var(--accent)}
+.result{font-size:16px}
+.result>div{border-top:1px solid var(--line);padding:16px 0}
+.result>div:last-child{padding-bottom:0}
+.result b{margin-bottom:5px}
+.result code{white-space:normal;color:var(--muted);font-size:14px;margin-top:8px}
+@media(max-width:450px){button{padding:10px 12px}.choices{gap:6px}}
+</style>
+</head>
+<body>
+<header><strong>Ethan Ortega</strong><a href="../#cases">← Case studies</a></header>
+<main>
+<article>
+<div class="intro">
+<span class="tag">PAM &nbsp; / &nbsp; Engineering and operations</span>
+<h1>How I gave my ops team <em>visibility into failed calls</em></h1>
+<p>A dealer could send us a screenshot of a wide-open calendar and a recording of PAM telling a customer there was nothing available. Both could be right.</p>
+</div>
+<section>
+<span class="tag">01 / The team</span>
+<div>
+<h2>Every call could turn into an engineering ticket</h2>
+<p>At PAM, I built integrations, handled production emergencies and shipped features for dealerships. I also led the operations team’s day-to-day triage of integration issues. They could change dealership configurations, update the voice agent’s instructions and manage settings in the dealership management system (DMS).</p>
+<p>PAM served more than 500 dealerships. The integration layer I worked on connected over 175 locations to their scheduling systems. Even two stores using the same software could disagree about what counted as an opening.</p>
+<p>Take a Friday morning oil change. One store might take a walk-in. Another might need a day’s notice. Add a loaner and a preferred advisor, and a calendar full of openings can shrink to zero.</p>
+<p>My team knew how to change those rules. The hard part was figuring out which rule, if any, had affected a particular call. If they had to ask me to dig through the logs every time, I was still doing the first round of every investigation.</p>
+</div>
+</section>
+<section>
+<span class="tag">02 / The tooling</span>
+<div>
+<h2>Follow one call all the way through</h2>
+<p>I built a toolkit for investigating calls and wrote guides for the issues operations could resolve. I wanted anyone on the team to be able to answer one question. At what point, if any, did the request stop matching what the caller asked for?</p>
+<p>A transcript tells you the caller asked for a loaner. DynamoDB held the information our system remembered about the call. CloudWatch logs let us trace what happened when the integration went to check availability. Looking at those together could tell us whether the request for a loaner survived the trip.</p>
+<p>I also instrumented the engine using CloudWatch Embedded Metric Format. I wrote structured logs for call summaries, clarification requests, model calls, DMS operations, warnings and errors. CloudWatch could extract metrics from those events without a separate <code style="display:inline">PutMetricData</code> call in the booking flow.</p>
+<p>That gave me two ways into a problem. I could start with one dealer’s complaint and trace a single booking, or look across calls for a pattern worth investigating.</p>
+</div>
+</section>
+<section>
+<span class="tag">03 / The handoff</span>
+<div>
+<h2>Same complaint, three different decisions</h2>
+<p>Here’s how I think about triage. In each example, the dealer says PAM missed an open slot. Change the evidence and the person who should act changes with it.</p>
+<figure>
+<figcaption>Try a call investigation</figcaption>
+<div class="choices" role="group" aria-label="Example investigation">
+<button type="button" aria-pressed="true">Lead time</button>
+<button type="button" aria-pressed="false">Loaner</button>
+<button type="button" aria-pressed="false">Advisor</button>
+</div>
+<div class="result" aria-live="polite" aria-atomic="true">
+<div><b>Caller</b><span id="caller">“Can I come in for an oil change this afternoon?”</span></div>
+<div><b>What the team finds</b><span id="finding">The store accepts same-day oil changes. The active configuration blocks appointments less than 24 hours out.</span><code id="trace">Store policy → same day · Config → 24h</code></div>
+<div><b id="owner">Operations · Update the setting</b><span id="action">Confirm the policy with the dealer, correct the lead time for that service and check the same request again.</span></div>
+</div>
+<small>Illustrative scenarios based on scheduling issues I investigated. The dialogue, settings and traces are fictional.</small>
+</figure>
+<p>I’d built a shared configuration layer for service blocks, lead times, transportation rules, capacity limits and advisor routing. I shipped more than 30 live dealership configurations. That gave operations a way to act on what they found without waiting for a code release.</p>
+<p>When a transportation code disappeared between call memory and the provider request, changing the dealer’s instructions wouldn’t bring it back. I needed to investigate the integration. Knowing the point where the data changed gave me a place to start.</p>
+</div>
+</section>
+<section>
+<span class="tag">04 / Leadership</span>
+<div>
+<h2>What I wanted to hear from my team</h2>
+<p>The most useful escalation I could get was something like this.</p>
+<blockquote>“The caller asked for a loaner. It’s in call memory. By the time we asked the dealer for openings, the code was gone.”</blockquote>
+<p>That’s a much better starting point than “PAM says there’s nothing available.” My team could explain what happened to the dealer, handle the settings they owned and bring me a specific failure when the code needed attention.</p>
+<p>I still owned the integration when something broke. But a dealer who needed a lead time changed shouldn’t have to wait for me to finish debugging a provider outage. That’s why I put as much care into the tools my team used to investigate a booking as I did into the code that made it.</p>
+</div>
+</section>
+</article>
+</main>
+<footer><a href="../dealer-retention/">The dealership that nearly left ↗</a><a href="../service-engine/">Inside PAM Service Engine ↗</a></footer>
+<script>
+const choices = document.querySelectorAll('.choices button');
+const fields = ['caller','finding','trace','owner','action'].map(id => document.getElementById(id));
+const examples = [
+  fields.map(field => field.textContent),
+  ['“I’ll need a loaner while you work on the car.”',
+   'The caller’s transportation preference is present in call memory. The request to the scheduling provider has lost the loaner code.',
+   'Call memory → loaner · Provider request → missing',
+   'Engineering · Trace the missing field',
+   'Escalate with the call reference and the two conflicting records. Trace the code through the adapter to find where it disappeared before changing any dealer settings.'],
+  ['“I only want to book with my usual advisor.”',
+   'The calendar shows openings with other advisors. The requested advisor is fully booked, and the caller explicitly asked to stay with them.',
+   'All advisors → 4 openings · Requested advisor → 0',
+   'Operations · Explain the constraint',
+   'Keep the advisor rule in place. Explain why the openings didn’t qualify and check whether the agent made that distinction clear to the caller.']
+];
+choices.forEach((button,index) => button.addEventListener('click', () => {
+  choices.forEach(item => item.setAttribute('aria-pressed',String(item === button)));
+  fields.forEach((field,i) => field.textContent = examples[index][i]);
+}));
+</script>
+</body>
+</html>
