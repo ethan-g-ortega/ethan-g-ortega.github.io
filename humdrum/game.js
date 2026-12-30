@@ -8,7 +8,23 @@ const beats=Array.from({length:4},(_,i)=>{
 const pads=[...document.querySelectorAll('#pads button')];
 const keys={KeyF:'snare',Space:'kick',KeyJ:'hat'};
 const names={kick:'Kick',hat:'Hi-hat',snare:'Snare'};
-const opening=()=>({pattern:[0,2,4],voices:['kick','hat','snare'],bpm:76,easy:true,focus:'On the beat'});
+// Titles are personal selections. The default exercises use generated practice material.
+const records=[
+  ['You Only Live Once','The Strokes','gold','#ffcf50',76],
+  ['The Adults Are Talking','The Strokes','club','#a6c8fa',80],
+  ['How Do I Make You Love Me?','The Weeknd','neon','#ff9ec6',74],
+  ['Hard to Explain','The Strokes','static','#9ed6bf',82],
+  ['R U Mine?','Arctic Monkeys','night','#dbd0ed',78]
+];
+let index=0;
+const clips=new Map();
+function opening(){
+  if(clips.has(index))return clips.get(index);
+  const back=['kick','snare','hat'];
+  const variations=[[2,1],[2,2,1],[1,1,2],[2,1,2],[1,0,1]];
+  const voices=['kick',...variations[index].map(n=>back[n])];
+  return {pattern:voices.map((v,i)=>i*2),voices,bpm:records[index][4],easy:true,focus:'On the beat'};
+}
 let player=Groove.player(), lesson=opening();
 let played=[],prepare,noise;
 const timers=new Map();
@@ -51,7 +67,7 @@ function stop(){
 }
 function home(){
   stop();body.dataset.phase='idle';body.dataset.mood='';
-  $('title').textContent='Humdrum';$('meta').textContent='A call & response game';
+  $('title').textContent='Humdrum';$('meta').textContent='Ethan’s record shelf';
   $('prompt').textContent='Listen to my drums. After the four-count, play the same sounds back.';
   $('play').hidden=$('report').hidden=$('again').hidden=$('reset').hidden=true;
   $('intro').hidden=false;$('action').hidden=false;selectMic(mic);button('Play a round');
@@ -63,7 +79,8 @@ function selectMic(value){
   $('pads').hidden=mic;
   $('prompt').textContent=mic?'Listen to the hums. After the four-count, clap the rhythm back.':'Listen to my drums. After the four-count, play the same sounds back.';
   $('manual').setAttribute('aria-pressed',String(!mic));$('microphone').setAttribute('aria-pressed',String(mic));
-  $('hint').textContent=mic?'Use headphones and clap once per hum. Mic access lasts one round. Audio stays on this device.':'Try the pads first. Use F, Space and J, or tap.';
+  if(clips.has(index))$('prompt').textContent=mic?'Listen to your clip, then clap the marked hits.':'Listen to your clip, then echo the marked drums.';
+  $('hint').textContent=mic?'Use headphones and clap once per cue. Mic access lasts one round. Audio stays on this device.':'Try the pads first. Use F, Space and J, or tap.';
 }
 $('manual').onclick=()=>selectMic(false);
 $('microphone').onclick=()=>selectMic(true);
@@ -146,9 +163,11 @@ function schedule(){
       drum(start+i*period,count?1050+i*65:850,(count||i<2) ? .28 : .08,.063);
     }
   }
+  if(lesson.buffer)playClip(lesson,listen,bus);
   const pitches=[220,246.94,293.66,261.63,196,246.94];
   lesson.pattern.forEach((slot,i)=>{
     const at=listen+slot*period/2;
+    if(lesson.buffer)return;
     if(mic)hum(at,pitches[i],Math.min(.35,period*.44));
     else instrument(lesson.voices[i],at,bus);
   });
@@ -202,10 +221,11 @@ function review(){
   $('title').textContent=result.score+' / 100';$('prompt').textContent=feedback(result);
   $('again').hidden=false;$('report').hidden=false;
   if(taps.length)player.learn(lesson.pattern,result);
-  const next=taps.length?player.next(lesson.pattern):lesson;
+  const next=taps.length&&!lesson.buffer?player.next(lesson.pattern):lesson;
   $('report').textContent='Next · '+next.focus+' · '+next.bpm+' BPM';
   $('counter').textContent='Streak  /  '+player.streak;
-  button('Next round');
+  button(lesson.buffer?'Replay clip':'Next round');
+  $('again').hidden=!!lesson.buffer;
   const reviewedAt=performance.now();
   $('action').onclick=()=>{
     if(performance.now()-reviewedAt<220)return;
@@ -222,9 +242,9 @@ function draw(){
     body.dataset.phase=section;
     if(section==='listen'){
       $('title').textContent='Listen…';
-      $('prompt').textContent=mic?'Remember the hums. Four clicks come next.':'Watch the pads. Remember the order.';
+      $('prompt').textContent=mic?'Remember the rhythm. Four clicks come next.':'Watch the pads. Remember the order.';
     }else if(section==='prepare'){
-      $('prompt').textContent=mic?'Clap after the count of four.':'After four, start with the kick on 1.';
+      $('prompt').textContent=mic?'Clap after the count of four.':lesson.buffer?'Follow the top row after four.':'After four, start with the kick on 1.';
     }else if(section==='echo'){
       $('title').textContent='Your turn!';
       $('prompt').textContent=mic?'Clap the rhythm back.':'Match the top row. Keep the beat!';
@@ -288,6 +308,7 @@ async function begin(){
     return;
   }
   $('meta').textContent='Round '+player.round+'  /  '+lesson.focus;
+  $('counter').textContent=records[index][0];
   $('tempo').textContent=lesson.bpm+' BPM';
   $('targets').replaceChildren();$('hits').replaceChildren();$('play').hidden=false;
   $('prompt').textContent='Two clicks, then listen for four beats.';
@@ -302,6 +323,7 @@ for(const pad of pads){
   pad.addEventListener('click',e=>{if(e.detail===0)playPad(pad.dataset.voice)});
 }
 document.addEventListener('keydown',e=>{
+  if(document.querySelector('dialog[open]'))return;
   if(e.key==='Escape'){reset();return}
   if(e.metaKey||e.ctrlKey||e.altKey||!keys[e.code])return;
   if(phase()==='review'||mic)return;
@@ -311,3 +333,137 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!['idle','review'].includes(phase()))reset()});
 window.addEventListener('pagehide',reset);
+function choose(n){
+  index=(n+records.length)%records.length;
+  const [name,artist,look]=records[index];
+  body.dataset.look=look;
+  $('song').textContent=name;
+  $('artist').textContent=artist+' · '+String(index+1).padStart(2,'0')+' / 05';
+  $('sourceName').textContent=clips.has(index)?'Your four-beat clip':'Original practice rhythm';
+  $('import').textContent=clips.has(index)?'Edit audio':'Use my audio';
+  Array.from($('records').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)));
+  reset();
+  animate($('bird'),[{transform:'scale(.92) rotate(-4deg)'},{transform:'none'}],310);
+}
+records.forEach(([name,artist,,color],i)=>{
+  const el=document.createElement('button');
+  el.innerHTML='<i aria-hidden="true"></i><span><b></b><small></small></span>';
+  el.style.setProperty('--label',color);
+  el.querySelector('b').textContent=name;el.querySelector('small').textContent=artist;
+  el.onclick=()=>{$('crate').close();choose(i)};
+  $('records').append(el);
+});
+$('prev').onclick=()=>choose(index-1);
+$('next').onclick=()=>choose(index+1);
+$('pick').onclick=()=>$('crate').showModal();
+document.querySelectorAll('[data-close]').forEach(btn=>btn.onclick=()=>btn.closest('dialog').close());
+let draft,previewSource,version=0;
+function haltPreview(){
+  if(previewSource)previewSource.stop();
+  previewSource=null;$('preview').textContent='Play four beats';
+}
+function playClip(clip,at,destination){
+  const source=ctx.createBufferSource(),gain=ctx.createGain();
+  const length=240/clip.bpm;
+  source.buffer=clip.buffer;
+  gain.gain.setValueAtTime(0,at);gain.gain.linearRampToValueAtTime(.75,at+.008);
+  gain.gain.setValueAtTime(.75,at+length-.04);gain.gain.linearRampToValueAtTime(0,at+length);
+  source.connect(gain).connect(destination);
+  source.start(at,clip.offset,length);
+  return source;
+}
+function valid(){
+  const t=$('offset').valueAsNumber,bpm=$('rate').valueAsNumber;
+  if(!(t>=0 && bpm>=50 && bpm<=200 && t+240/bpm<=draft.buffer.duration)){
+    $('fileState').textContent='Choose 50–200 BPM and leave four full beats after the start.';return false;
+  }
+  draft.offset=t;draft.bpm=bpm;
+  $('fileState').textContent=draft.name+' · '+draft.buffer.duration.toFixed(1)+' s';
+  return true;
+}
+const cycle=['','kick','snare','hat'];
+function drawSlots(){
+  const container=$('slots');container.replaceChildren();
+  draft.notes.forEach((voice,i)=>{
+    const el=document.createElement('button');
+    const render=()=>{
+      const kind=draft.notes[i],label=i%2?'&':String(i/2+1);
+      el.dataset.voice=kind;
+      el.innerHTML='<small>'+label+'</small>'+(kind?names[kind][0]:'–');
+      el.setAttribute('aria-label','Slot '+(i+1)+' · '+(names[kind]||'Rest'));
+    };
+    el.onclick=()=>{
+      draft.notes[i]=cycle[(cycle.indexOf(draft.notes[i])+1)%4];render();
+      if(draft.notes[i]){ctx.resume();instrument(draft.notes[i],ctx.currentTime,master)}
+    };
+    render();container.append(el);
+  });
+}
+// Approximate short transients with low, mid and high-frequency energy changes.
+// Deliberately editable: this isn't source separation.
+function estimateHits(){
+  if(!valid())return;
+  const {buffer,bpm,offset}=draft,rate=buffer.sampleRate,signal=buffer.getChannelData(0);
+  const step=rate*30/bpm,first=Math.round(offset*rate);
+  const lowAlpha=1-Math.exp(-2*Math.PI*160/rate),midAlpha=1-Math.exp(-2*Math.PI*2600/rate);
+  let low=0,mid=0,prior=[0,0,0];
+  const bins=Array.from({length:8},()=>[0,0,0]);
+  const block=Math.max(1,Math.round(rate*.014));
+  for(let base=first;base<first+step*8;base+=block){
+    const energy=[0,0,0];
+    for(let i=base;i<Math.min(signal.length,base+block);i++){
+      low+=lowAlpha*(signal[i]-low);mid+=midAlpha*(signal[i]-mid);
+      energy[0]+=low*low;energy[1]+=(mid-low)**2;energy[2]+=(signal[i]-mid)**2;
+    }
+    const slot=Math.round((base-first)/step);
+    if(slot<8&&Math.abs((base-first)/step-slot)<.38){
+      for(let k=0;k<3;k++)bins[slot][k]=Math.max(bins[slot][k],(Math.sqrt(energy[k])-Math.sqrt(prior[k]))*[1,1.25,2.8][k]);
+    }
+    prior=energy;
+  }
+  const cutoff=Math.max(.015,Math.max(...bins.flat())*.2);
+  draft.notes=bins.map(bin=>Math.max(...bin)<cutoff?'':cycle[1+bin.indexOf(Math.max(...bin))]);
+  drawSlots();
+}
+$('estimate').onclick=estimateHits;
+$('import').onclick=()=>{
+  const clip=clips.get(index);
+  draft=clip?{...clip,notes:clip.notes.slice()}:null;
+  $('audioFile').value='';$('fileState').textContent='';
+  $('clearClip').hidden=!clip;$('editor').hidden=!clip;
+  if(draft){$('offset').value=draft.offset;$('rate').value=draft.bpm;drawSlots();valid()}
+  $('studio').showModal();
+};
+$('audioFile').onchange=async()=>{
+  const file=$('audioFile').files[0];if(!file)return;
+  const id=++version;
+  haltPreview();$('editor').hidden=true;
+  $('fileState').textContent='Reading audio on this device…';
+  try{
+    audio();await ctx.resume();
+    const buffer=await ctx.decodeAudioData(await file.arrayBuffer());
+    if(id!==version)return;
+    if(buffer.duration<1.2)throw Error();
+    draft={name:file.name,buffer,notes:Array(8).fill('')};
+    $('offset').value=0;$('rate').value=Math.max(80,Math.ceil(240/buffer.duration));
+    $('editor').hidden=false;estimateHits();
+  }catch{if(id===version)$('fileState').textContent='Choose a longer audio file in a supported format, such as MP3 or WAV.'}
+};
+$('preview').onclick=async()=>{
+  if(previewSource){haltPreview();return}
+  if(!valid())return;
+  await ctx.resume();if(!$('studio').open)return;
+  const src=playClip(draft,ctx.currentTime+.05,master);
+  previewSource=src;$('preview').textContent='Stop';
+  src.onended=()=>{if(previewSource===src){previewSource=null;$('preview').textContent='Play four beats'}};
+};
+$('apply').onclick=()=>{
+  if(!valid())return;
+  const pattern=draft.notes.flatMap((n,i)=>n?[i]:[]);
+  if(!pattern.length){$('fileState').textContent='Select at least one drum hit.';return}
+  clips.set(index,{...draft,pattern,voices:draft.notes.filter(Boolean),easy:pattern.every(i=>i%2===0),focus:'Your clip'});
+  $('studio').close();choose(index);
+};
+$('clearClip').onclick=()=>{clips.delete(index);$('studio').close();choose(index)};
+$('studio').onclose=()=>{version++;haltPreview();draft=null;$('audioFile').value=''};
+choose(0);

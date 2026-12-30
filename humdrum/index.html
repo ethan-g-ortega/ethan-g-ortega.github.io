@@ -5,18 +5,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Humdrum · Ethan Ortega</title>
 <meta name="description" content="Match a bird’s drum fills on snare, kick and hi-hat. Listen, count four, then play it back.">
-<link rel="stylesheet" href="game.css?v=2">
+<link rel="stylesheet" href="game.css?v=3">
 </head>
-<body data-phase="idle">
+<body data-phase="idle" data-look="gold">
 <header><a href="../#drum-room">← Practice room</a><span>EO–09 &nbsp; ✳ &nbsp; SIDE B</span><button id="sound" aria-label="Sound" aria-pressed="true">Sound on</button></header>
 <main>
-<div class="scene" aria-hidden="true">
-<svg id="bird" viewBox="0 0 520 520" fill="#201e22" stroke="#201e22" stroke-linejoin="round" stroke-linecap="round">
+<div class="scene">
+<svg aria-hidden="true" id="bird" viewBox="0 0 520 520" fill="#201e22" stroke="#201e22" stroke-linejoin="round" stroke-linecap="round">
 <defs>
  <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" stroke="none" fill="#211f23"/></pattern>
  <path id="spark" d="M0 -33 Q4 -4 21 0 Q3 3 0 33 Q-3 3 -21 0 Q-3 -3 0 -33Z"/>
 </defs>
-<circle cx="250" cy="248" r="211" fill="#f45039" stroke="none"/>
+<circle id="sunset" cx="250" cy="248" r="211" fill="#f45039" stroke="none"/>
 <path d="M44 280A211 211 0 0 0 460 260Q291 414 44 280" fill="url(#dots)" opacity=".33" stroke="none"/>
 <g fill="#fff2ce" stroke="none" class="twinkle"><use href="#spark" x="87" y="169"/><use href="#spark" x="424" y="300"/><use href="#spark" transform="translate(392 100) scale(.64)"/></g>
 <g class="notes" stroke-width="8"><path d="M413 211v-45l40 -11v44M413 178l40 -11" fill="none"/><ellipse cx="403" cy="213" rx="11" ry="7"/><ellipse cx="443" cy="201" rx="11" ry="7"/></g>
@@ -60,6 +60,48 @@
 <path d="M282 205Q305 166 351 208Q326 222 282 205Z" fill="#ffca37"/>
 <path d="M314 194l6 1" stroke-width="3"/>
 </g>
+<!-- The bird's stage wardrobe -->
+<g stroke-width="5">
+ <g class="costume gold">
+  <path d="M202 230Q255 265 358 240L360 275Q297 299 191 264Z" fill="#69c9b8"/>
+  <path d="M213 245Q169 218 111 209L124 230L101 241Q150 238 211 267Z" fill="#69c9b8"/>
+  <path d="M230 253l-4 15m18 -11l-3 15m19 -11l-2 15m19 -13v13m18 -13v13m20 -16l2 14m16 -17l3 13" stroke="#fff1d1"/>
+  <g fill="#442e40"><circle cx="269" cy="172" r="24"/><circle cx="330" cy="168" r="22"/><path d="M293 168q8 -6 15 -2M246 169l-32 -13"/></g>
+  <path d="M255 172l12 -13m-5 20l15 -17m42 5l10 -11m-4 17l11 -12" stroke="#fff1cf" stroke-width="3"/>
+ </g>
+ <g class="costume club">
+  <path d="M210 229L274 267L345 228L361 255Q380 322 282 341L184 308Z" fill="#465dba"/>
+  <path d="M219 227L250 304L277 266L309 304L342 230L277 262Z" fill="#fff3d1"/>
+  <path d="M277 265L293 284L285 293L299 334L270 339L268 293L261 284Z" fill="#ff673f"/>
+  <path d="M236 162L295 162L299 169L310 163L349 161" fill="none"/>
+  <rect x="246" y="158" width="47" height="37" rx="11" fill="none"/><rect x="309" y="156" width="40" height="36" rx="11" fill="none"/>
+ </g>
+ <g class="costume neon">
+  <path d="M206 227L271 260L341 231Q404 311 299 338L185 317Z" fill="#69338e"/>
+  <path d="M216 233L255 287L270 274L296 313L347 230L304 276L280 260L259 267Z" fill="#7fffe0" stroke-width="3"/>
+  <path d="M222 149Q281 159 355 143L349 182Q335 198 314 188L301 175L288 192Q257 206 235 186Z" fill="#342755"/>
+  <path d="M237 160L343 155M243 170L337 166" stroke="#f96dbd"/>
+  <path d="M262 190L283 154M275 189L296 154M319 184L338 150" stroke="#73fbe3" stroke-width="4"/>
+ </g>
+ <g class="costume static">
+  <path d="M204 226Q269 261 348 236L366 273L326 337L229 331Z" fill="#f69f2d"/>
+  <path d="M220 241L258 290L311 251L351 239L320 282L295 279L283 335L247 328Z" fill="#dc472b"/>
+  <path d="M312 293l28 -5m-27 15l27 -5" stroke="#fff4d2"/>
+  <path d="M216 118Q203 51 273 46Q326 41 347 113L371 127Q329 146 216 118Z" fill="#e94b29"/>
+  <path d="M218 106Q282 96 345 113L367 126L287 126L218 119Z" fill="#fff4d2"/>
+  <path d="M276 61L255 80h18l-12 16l33 -21h-19l10 -14Z" stroke="none" fill="#fff4d2"/>
+ </g>
+ <g class="costume night">
+  <path d="M204 226L266 259L344 230L357 253Q385 323 285 340L184 314Z" fill="#363749"/>
+  <path d="M223 229L253 263L244 280L282 333L324 272L311 256L342 231L281 256Z" fill="#fff1cb"/>
+  <path d="M250 239L279 253L312 240L310 274L280 263L251 278Z" fill="#ec4436"/>
+  <path d="M243 155L294 157Q301 203 259 189Q245 186 243 155ZM307 156L352 153Q350 189 326 187Q307 186 307 156Z" fill="#252432"/>
+  <path d="M293 162h15m-64 -4l-26 -6"/>
+  <path d="M255 166l18 1m46 -3l19 -1" stroke="#eee2b9" stroke-width="3"/>
+  <path d="M194 109Q163 71 221 80L215 39Q266 19 315 49L300 90Q363 106 331 125Z" fill="#292937"/>
+  <path d="M221 75L301 86L298 99L225 89Z" fill="#eb4536" stroke-width="3"/>
+ </g>
+</g>
 <!-- Headphones and cable -->
 <path d="M171 186C163 22 355 33 363 159" stroke-width="22" fill="none"/>
 <path d="M170 175C163 24 351 35 363 158" stroke-width="10" stroke="#78d4c3" fill="none"/>
@@ -74,10 +116,15 @@
 </g>
 <g id="rays" fill="#fff2ce" stroke="none"><path d="M366 206l46 -12l-2 12ZM365 219l40 7l-3 11ZM358 230l32 23l-11 6Z"/></g>
 </svg>
-<div id="confetti"></div>
+<div id="confetti" aria-hidden="true"></div>
+<div id="shelf">
+ <button id="prev" aria-label="Previous record">‹</button>
+ <button id="pick" aria-haspopup="dialog"><b id="song"></b><span id="artist"></span></button>
+ <button id="next" aria-label="Next record">›</button>
+</div>
 </div>
 <div class="panel">
-<div class="meta" id="meta">A call &amp; response game</div>
+<div class="meta" id="meta">Ethan’s record shelf</div>
 <h1 id="title">Humdrum</h1>
 <p id="prompt" aria-live="polite">Listen to my drums. After the four-count, play the same sounds back.</p>
 <div id="intro">
@@ -102,10 +149,31 @@
 </div>
 <div id="report" hidden></div>
 <button class="primary" id="action">Play a round <span>→</span></button>
+<div id="source"><span id="sourceName">Original practice rhythm</span> · <button id="import">Use my audio</button></div>
 <div id="extras"><button id="again" hidden>Try it again</button><button id="reset" hidden>Start over</button></div>
 </div>
 </main>
 <footer><span id="counter">01 &nbsp; / &nbsp; Rhythm practice</span><button id="explain" aria-expanded="false" aria-controls="details">How it learns +</button></footer>
-<div id="details" hidden><p>Each round starts on the beat. A small adaptive model keeps separate estimates for beats and offbeats. Each starts with one hit and one miss. A well-timed strike on the right drum counts as a hit for learning. The first two levels give you extra time to land each beat. If offbeats lag, you’ll get more practice with them at the intermediate level.</p><p>Score 82 or higher to add difficulty. Below 60, the next round eases up. The score aligns taps in order and penalizes wrong drums, omissions, extra hits and timing errors. Tap and mic timing include device latency, so use the same setup to compare rounds.</p><p>The drums and humming are synthesized in your browser. Mic mode checks clap timing only. No recording is saved or uploaded. Starting over clears the session.</p></div>
-<script src="engine.js?v=2"></script><script src="game.js?v=2"></script>
+<div id="details" hidden><p>Built-in rounds start on the beat. Imported clips repeat your edited pattern at the tempo you choose. A small adaptive model keeps separate estimates for beats and offbeats. Each starts with one hit and one miss. A well-timed strike on the right drum counts as a hit for learning. The first two levels give you extra time to land each beat. If offbeats lag, you’ll get more practice with them at the intermediate level.</p><p>Score 82 or higher to add difficulty. Below 60, the next round eases up. The score aligns taps in order and penalizes wrong drums, omissions, extra hits and timing errors. Tap and mic timing include device latency, so use the same setup to compare rounds.</p><p>The drums and humming are synthesized in your browser. Mic mode checks clap timing only. No recording is saved or uploaded. Starting over clears the session.</p></div>
+<dialog id="crate" aria-labelledby="crateTitle">
+ <div class="dlg-top"><h2 id="crateTitle">Ethan’s picks</h2><button data-close>Close ×</button></div>
+ <p>Five favorites, five outfits. Each comes with an original exercise. Choose Use my audio to play a four-beat excerpt from your own recording.</p>
+ <div id="records"></div>
+</dialog>
+<dialog id="studio" aria-labelledby="clipTitle">
+ <div class="dlg-top"><h2 id="clipTitle">Make a round</h2><button data-close>Close ×</button></div>
+ <p>Choose a recording you have permission to use. It stays on this device. Each record can hold one clip until you reload.</p>
+ <input id="audioFile" aria-label="Audio file" type="file" accept="audio/*">
+ <p id="fileState" role="status"></p>
+ <div id="editor" hidden>
+  <div class="settings"><label>Start (seconds)<input id="offset" type="number" min="0" step=".01" value="0"></label>
+  <label>Practice BPM<input id="rate" type="number" min="50" max="200" value="80"></label></div>
+  <p>Set the start to a downbeat. Match the tempo, then estimate hits from the clip or tap each slot to cycle through kick, snare, hi-hat and rest.</p>
+  <button id="estimate">Estimate hits</button>
+  <div id="slots"></div>
+  <div class="settings"><button id="preview">Play four beats</button><button id="apply">Use this round</button></div>
+ </div>
+ <button id="clearClip" hidden>Remove recording</button>
+</dialog>
+<script src="engine.js?v=3"></script><script src="game.js?v=3"></script>
 </body></html>
