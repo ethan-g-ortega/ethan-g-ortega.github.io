@@ -40,6 +40,31 @@ code{display:block;font:15px/1.6 var(--mono);overflow-wrap:anywhere;color:#eee}
 small{display:block;font-size:14px;color:var(--muted);margin-top:22px}
 footer{border-top:1px solid var(--line);padding-bottom:60px}
 @media(max-width:720px){section{display:block;padding:32px 0}.tag{display:block;margin-bottom:16px}body{font-size:17px}header strong{font-size:17px}header{font-size:14px}button{font-size:11px;padding:8px 10px}}
+
+.arch{grid-column:1/-1;margin:6px 0 0;padding:clamp(14px,2.8vw,32px)}
+section:has(.arch){row-gap:20px}
+.arch figcaption{color:var(--accent)}
+.arch blockquote{margin:15px 0 25px;font-size:clamp(20px,2.3vw,26px)}
+.paths{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,4vw,56px)}
+.route{display:flex;flex-direction:column;text-align:center}
+.route h3{font:normal 29px/1.1 Georgia,serif;letter-spacing:-.04em;margin:0 0 16px;text-align:left;border-top:1px solid var(--line);padding-top:20px}
+.node,.vendors span{border:1px solid #696969;border-radius:6px;background:#292929;padding:13px 10px;font-size:16px;line-height:1.4}
+.node strong{display:block;font-size:18px;letter-spacing:-.025em}
+.node p{font-size:15px;color:#dad8d5;margin:4px auto 0;max-width:38ch}
+.route:first-child .node{flex:1;display:flex;flex-direction:column;justify-content:center}
+.node .rules{margin:16px 4px 0;border-top:1px dashed #777;padding-top:14px}
+.rules b,.engine strong{color:var(--accent)}
+.engine{background:#341f23;border-color:#ff8589}
+.payload{display:flex;align-items:center;flex-direction:column;font:13px/1.4 var(--mono);padding:0 3px;color:#f1f0ed}
+.payload:before,.payload:after{content:'';width:2px;height:14px;background:var(--accent);margin-bottom:5px}
+.payload:after{margin:5px 0 0}
+.payload i{width:0;height:0;border:5px solid transparent;border-top:7px solid var(--accent);border-bottom:0;order:1}
+.branch{width:100%;height:40px;display:block}
+.vendors{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.vendors span{font-weight:bold;padding:10px 1px;font-size:15px}
+.vendors .active{color:#201a1a;background:var(--accent);border-color:var(--accent)}
+.route .caption{font:12px/1.5 var(--mono);color:var(--muted);margin-top:10px}
+@media(max-width:720px){.paths{grid-template-columns:1fr}.arch{margin:26px 0}.route h3{font-size:26px}}
 </style>
 </head>
 <body>
@@ -67,6 +92,44 @@ footer{border-top:1px solid var(--line);padding-bottom:60px}
 <div>
 <h2>What the model needed to infer</h2>
 <p>I helped build and maintain PAM Service Engine. We put an LLM in the backend so the voice agent could pass a natural-language request. Service Engine turned that request into structured input and dispatched it to the appropriate integration.</p>
+</div>
+<figure id="architecture" class="arch" aria-labelledby="arch-title">
+<figcaption id="arch-title">Before and after &nbsp; / &nbsp; One request at a CDK dealership</figcaption>
+<blockquote>“Can I move my oil change to Friday morning? I’ll still need a loaner.”</blockquote>
+<div class="paths">
+<div class="route">
+<h3>Before Service Engine</h3>
+<div class="node">
+<strong>Voice agent</strong>
+<p>Talk to the caller and follow dealership policies.</p>
+<div class="rules"><b>Also in the voice prompt</b>
+<p>Choose the integration endpoint and format each lookup, booking or reschedule request to match the provider’s API.</p></div>
+</div>
+<div class="payload">CDK-specific request</div>
+<svg class="branch" aria-hidden="true" viewBox="0 0 300 40" preserveAspectRatio="none" fill="none">
+<path d="M49 39V13H251V39" stroke="#888" stroke-dasharray="4 4"/>
+<path d="M150 0V34" stroke="#ff8589" stroke-width="2"/><path fill="#ff8589" d="M145 32h10l-5 8z"/>
+</svg>
+<div class="vendors"><span>Xtime</span><span class="active">CDK</span><span>Tekion</span></div>
+<div class="caption">Separate integration endpoints · 11 repos</div>
+</div>
+<div class="route">
+<h3>With Service Engine</h3>
+<div class="node"><strong>Voice agent</strong><p>Talk to the caller and follow dealership policies.</p></div>
+<div class="payload">Natural-language request<i aria-hidden="true"></i></div>
+<div class="node engine"><strong>PAM Service Engine</strong>
+<p>The LLM extracts the rescheduling details. The backend uses dealership and customer context to route the request.</p></div>
+<svg class="branch" aria-hidden="true" viewBox="0 0 300 40" preserveAspectRatio="none" fill="none">
+<path d="M49 39V13H251V39" stroke="#888" stroke-dasharray="4 4"/>
+<path d="M150 0V34" stroke="#ff8589" stroke-width="2"/><path fill="#ff8589" d="M145 32h10l-5 8z"/>
+</svg>
+<div class="vendors"><span>Xtime</span><span class="active">CDK</span><span>Tekion</span></div>
+<div class="caption">Provider adapters · 1 monorepo</div>
+</div>
+</div>
+<small>The highlighted path shows one request. At this dealership, the CDK adapter handles the API format. At another store, the same words could go to Xtime or Tekion. Only three integrations are shown.</small>
+</figure>
+<div style="grid-column:2">
 <p>“Move” tells us to look for an existing appointment. “Still” tells us which part of it to preserve. But the caller doesn’t need to tell us which scheduling vendor the dealership uses. We already know which store received the call. For a returning customer, we can also have their record and service history.</p>
 <figure>
 <figcaption>Request trace &nbsp; / &nbsp; Switch dealerships</figcaption>
