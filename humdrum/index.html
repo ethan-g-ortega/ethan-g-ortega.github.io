@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Humdrum · Ethan Ortega</title>
+<meta name="description" content="A little rhythm game with a very opinionated bird. Listen for four beats, then echo the rhythm.">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-phase="idle">
+<header><a href="../#drum-room">← Practice room</a><span>EO–09 &nbsp; ✳ &nbsp; SIDE B</span><button id="sound" aria-label="Sound" aria-pressed="true">Sound on</button></header>
+<main>
+<div class="scene" aria-hidden="true">
+<svg id="bird" viewBox="0 0 520 520" fill="#201e22" stroke="#201e22" stroke-linejoin="round" stroke-linecap="round">
+<defs>
+ <pattern id="dots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.2" stroke="none" fill="#211f23"/></pattern>
+ <path id="spark" d="M0 -33 Q4 -4 21 0 Q3 3 0 33 Q-3 3 -21 0 Q-3 -3 0 -33Z"/>
+</defs>
+<circle cx="250" cy="248" r="211" fill="#f45039" stroke="none"/>
+<path d="M44 280A211 211 0 0 0 460 260Q291 414 44 280" fill="url(#dots)" opacity=".33" stroke="none"/>
+<g fill="#fff2ce" stroke="none" class="twinkle"><use href="#spark" x="87" y="169"/><use href="#spark" x="424" y="300"/><use href="#spark" transform="translate(392 100) scale(.64)"/></g>
+<g class="notes" stroke-width="8"><path d="M413 211v-45l40 -11v44M413 178l40 -11" fill="none"/><ellipse cx="403" cy="213" rx="11" ry="7"/><ellipse cx="443" cy="201" rx="11" ry="7"/></g>
+<ellipse cx="265" cy="465" rx="223" ry="30" stroke="none" opacity=".22"/>
+<!-- The turntable -->
+<g stroke-width="6">
+<path d="M41 401l32 -43h366l40 43v51q0 12 -12 12H53q-12 0 -12 -12Z" fill="#30948b"/>
+<rect x="69" y="460" width="49" height="14" rx="5"/><rect x="401" y="460" width="49" height="14" rx="5"/>
+<path d="M41 405l32 -47h366l40 47z" fill="#8bd5bf"/>
+<rect x="41" y="405" width="438" height="54" rx="9" fill="#62c5ae"/>
+<rect x="67" y="422" width="40" height="21" rx="6" fill="#fff1cf" stroke-width="4"/>
+<circle id="led" cx="128" cy="432" r="7" stroke-width="3" fill="#ed4437"/>
+<g stroke-width="4"><path d="M341 425v15m10 -15v15m10 -15v15m10 -15v15m10 -15v15m10 -15v15m10 -15v15"/>
+<circle cx="439" cy="432" r="15" fill="#ffedc2"/><path id="knob" d="M439 432l7 -9"/></g>
+<ellipse cx="242" cy="388" rx="161" ry="23" fill="#ffefc7"/>
+<ellipse cx="242" cy="380" rx="161" ry="23"/>
+<g transform="translate(242 380) scale(1 .141)"><g id="record">
+<circle r="138" fill="none" stroke="#827767" stroke-width="4"/><circle r="108" fill="none" stroke="#827767" stroke-width="4"/>
+<path d="M-145 -50L-85 -22L-105 -2ZM130 70L90 31L88 57Z" fill="#fff3cf" stroke="none"/><circle r="54" fill="#ef4b32"/>
+</g></g>
+<path d="M437 378L420 360L371 363L344 379" fill="none" stroke-width="10"/><path d="M437 378L420 360L371 363L344 379" fill="none" stroke="#fff2ce" stroke-width="4"/>
+</g>
+<!-- Feet and legs -->
+<g stroke-width="6" fill="#ffb028">
+<path d="M212 304l7 62m61 -62l11 63" fill="none" stroke-width="12"/>
+<path d="M207 350q13 -9 21 0l21 11q13 13 -5 15h-48q-12 -10 11 -26Z"/>
+<g id="toe"><path d="M279 350q12 -6 20 1l23 10q16 13 -6 15h-49q-10 -10 12 -26Z"/></g>
+</g>
+<g id="bounce">
+<path d="M178 277Q95 228 60 251Q57 268 116 294Q67 287 76 309Q95 327 179 317Z" stroke-width="5"/>
+<path d="M176 134C214 60 330 70 351 165C359 211 354 211 363 249C389 357 178 377 137 288Q122 256 153 218Z" stroke-width="7"/>
+<path d="M231 112Q191 77 208 53Q218 42 252 89Q248 32 275 41Q296 51 264 99Z"/>
+<path d="M243 140C282 98 348 122 349 178Q352 208 334 220Q393 323 281 339Q208 345 186 285Q182 242 225 201Q209 161 243 140Z" fill="#fff2d2" stroke-width="5"/>
+<path d="M255 316Q286 332 328 311Q292 343 255 316" fill="url(#dots)" stroke="none"/>
+<g id="eyes"><ellipse cx="271" cy="174" rx="10" ry="20"/><ellipse cx="327" cy="171" rx="9" ry="18"/><g fill="#fff" stroke="none"><circle cx="274" cy="167" r="3"/><circle cx="329" cy="165" r="3"/></g></g>
+<g id="squint" fill="none" stroke-width="6"><path d="M257 176q13 -19 25 -1M318 174q10 -19 19 -1"/></g>
+<g id="brow" stroke-width="7" fill="none"><path d="M256 147l25 9m36 -5l19 -12"/></g>
+<ellipse id="cheek" cx="254" cy="205" rx="18" ry="10" fill="#ff8a6e" stroke="none"/>
+<g stroke-width="5">
+<g id="jaw"><path d="M286 206Q296 249 338 211L324 197Z" fill="#f5931d"/></g>
+<path d="M282 205Q305 166 351 208Q326 222 282 205Z" fill="#ffca37"/>
+<path d="M314 194l6 1" stroke-width="3"/>
+</g>
+<!-- Headphones and cable -->
+<path d="M171 186C163 22 355 33 363 159" stroke-width="22" fill="none"/>
+<path d="M170 175C163 24 351 35 363 158" stroke-width="10" stroke="#78d4c3" fill="none"/>
+<g transform="rotate(-10 180 186)" stroke-width="6">
+<rect x="155" y="142" width="66" height="96" rx="29" fill="#479a95"/>
+<rect x="141" y="143" width="60" height="90" rx="28" fill="#73d0b9"/>
+<path d="M157 183v10m9 -19v28m9 -35v41m9 -29v19" stroke-width="4"/>
+</g>
+<path d="M180 235C190 340 28 263 86 381" fill="none" stroke-width="5"/>
+<g id="wing"><path d="M188 228Q134 224 121 319Q121 344 144 330L163 315Q163 347 188 326Q238 268 188 228Z" stroke-width="6"/>
+<path d="M150 285q4 -15 14 -24m-2 54l17 -23" fill="none" stroke="#71686a" stroke-width="5"/></g>
+</g>
+<g id="rays" fill="#fff2ce" stroke="none"><path d="M366 206l46 -12l-2 12ZM365 219l40 7l-3 11ZM358 230l32 23l-11 6Z"/></g>
+</svg>
+<div id="confetti"></div>
+</div>
+<div class="panel">
+<div class="meta" id="meta">A call &amp; response game</div>
+<h1 id="title">Humdrum</h1>
+<p id="prompt" aria-live="polite">I hum a rhythm for four beats. You get the next four to play it back.</p>
+<div id="intro">
+<div class="modes" role="group" aria-label="How to play"><button id="manual" aria-pressed="true">Tap / Space</button><button id="microphone" aria-pressed="false">Mic · Clap</button></div>
+<p class="hint" id="hint">Tap the pad or press Space once for each hum.</p>
+</div>
+<div id="play" hidden>
+<div class="beats" aria-hidden="true"></div>
+<div class="lane" aria-label="Rhythm timeline"><div id="targets"></div><div id="hits"></div><div id="cursor"></div></div>
+<div class="legend"><span>● Bird</span><span>◆ You</span><span id="tempo"></span></div>
+</div>
+<div id="report" hidden></div>
+<button class="primary" id="action">Play a round <span>→</span></button>
+<div id="extras"><button id="again" hidden>Try it again</button><button id="reset" hidden>Start over</button></div>
+</div>
+</main>
+<footer><span id="counter">01 &nbsp; / &nbsp; Rhythm practice</span><button id="explain" aria-expanded="false" aria-controls="details">How it learns +</button></footer>
+<div id="details" hidden><p>Each round starts on the beat. A small adaptive model keeps separate estimates for beats and offbeats. Each starts with one hit and one miss. A strike within 95 ms counts as a hit for learning. If offbeats lag, you’ll get more practice with them at the intermediate level.</p><p>Score 82 or higher to add difficulty. Below 60, the next round eases up. The score aligns taps in order and penalizes omissions, extra hits and timing errors. Tap and mic timing include device latency, so use the same setup to compare rounds.</p><p>The bird’s voice is synthesized in your browser. Mic mode detects short sounds like claps. No recording is saved or uploaded. Starting over clears the session.</p></div>
+<script src="engine.js"></script><script src="game.js"></script>
+</body></html>
