@@ -21,33 +21,41 @@ window.SITE_CONTENT = {
     "company": "PAM",
     "role": "Software Engineer, Integrations",
     "dates": "Mar 2026 – Sep 2026",
-    "summary": "On dealership calls, I worked with service teams to answer a practical question. When a caller asks for an appointment, which times can the agent actually offer? I turned those answers into rules for service eligibility, lead times, transportation and advisor routing.",
+    "summary": "I built and maintained the integrations behind PAM’s voice agent, from customer lookup to booking and rescheduling. I worked directly with dealerships and vendors, led production incident response and managed the operations team supporting those integrations.",
     "metrics": [
       [
-        "6",
-        "dealership systems integrated"
+        "500+",
+        "dealerships served by PAM"
       ],
       [
-        "30+",
-        "live scheduling configurations"
+        "11",
+        "integrations across the platform"
       ],
       [
-        "~114",
-        "locations in a booking investigation"
+        "~74%",
+        "lower service-matching inference cost"
       ]
     ],
     "highlights": [
       [
-        "Provider integrations",
-        "I mapped six providers to one TypeScript interface for customer lookup and booking. I worked directly with vendors to resolve access limits and clarify webhook behavior."
+        "Architecture",
+        "I helped consolidate 11 integration repos into PAM Service Engine. I built a shared TypeScript interface so the agent could request a service in plain language while the backend handled each provider’s API."
       ],
       [
-        "Troubleshooting",
-        "I managed an operations team and held weekly office hours to coach my direct reports on troubleshooting and dealer communication. I built a dashboard with simplified call logs and a custom agent environment that linked issues to runbooks."
+        "Customer features",
+        "I turned dealership requirements into configurable rules for lead times, loaners and advisor routing. I shipped 30+ live configurations and built booking features for recalls and covered maintenance."
+      ],
+      [
+        "Reliability",
+        "I traced failed bookings across CloudWatch and DynamoDB, worked with vendors on API issues and introduced configurable timeouts and feature flags for staged rollouts."
       ],
       [
         "Model evaluation",
-        "I built a service-matching evaluation workbench and ran production shadow tests. We rolled out a model that cut inference cost by about 74% with comparable quality and latency."
+        "I hand-labeled 500 examples and built a model evaluation workbench. We rolled out a lower-cost model after production shadow tests showed comparable quality and latency."
+      ],
+      [
+        "Leadership",
+        "I built a call investigation dashboard and a custom agent environment that surfaced relevant runbooks. I coached my direct reports in weekly office hours so they could resolve routine issues and advise dealers directly."
       ]
     ],
     "stack": "TypeScript · REST APIs / webhooks · AWS Lambda · DynamoDB · CloudWatch · Vitest · Feature flags · LLM evaluations"

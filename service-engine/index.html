@@ -153,7 +153,7 @@ section:has(.arch){row-gap:20px}
 <div>
 <h2>Why I kept fixing the same flow</h2>
 <p>A smaller voice prompt didn’t make a cross-provider bug any cheaper to fix. I could still find myself patching the same behavior in several integration repos. After I’d made the first change, I had to find every other version of that flow and work out which differences were intentional.</p>
-<p>We consolidated 11 integration repositories into one monorepo. The part that saved me time was deciding what code we could actually share. I worked on a common TypeScript interface across six scheduling providers. A customer lookup could have a consistent meaning to Service Engine even when the underlying APIs expected different inputs.</p>
+<p>We consolidated 11 integration repositories into one monorepo. The part that saved me time was deciding what code we could actually share. I built a common TypeScript interface for scheduling providers. A customer lookup could have a consistent meaning to Service Engine even when the underlying APIs expected different inputs.</p>
 <p>Take the reschedule example. If we decide the agent needs to clarify which appointment to move when it finds two matches, that decision belongs in the shared flow. If one vendor changes the format of its appointment ID, that change belongs in its adapter.</p>
 <p>That’s how I think about DRY and the single responsibility principle in practice. Share the decision about when to ask for clarification. Keep the two ID formats separate, even if the code that handles them looks similar today.</p>
 </div>
