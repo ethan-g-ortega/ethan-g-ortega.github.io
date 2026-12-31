@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why did Mario jump? · Ethan Ortega</title>
 <meta name="description" content="A UC Riverside research project on explaining reinforcement learning with YOLOv8, graph attention and Llama 2. Explore both paths from a frame to an explanation.">
-<link rel="stylesheet" href="study.css">
+<link rel="stylesheet" href="study.css?v=2">
 <header><strong>Ethan Ortega</strong><a href="../#presentations">← Presentations</a></header>
 <main>
 <div class="intro">
@@ -14,7 +14,19 @@
 <div class="credits">Ethan Ortega &amp; Will Snyder &nbsp;·&nbsp; <a href="../media/mario-research.pdf">Presentation slides ↗</a></div>
 </div>
 <section class="lab" aria-label="Interactive architecture">
-<div class="bar"><b>From pixels to an explanation</b><span>Explore each node</span></div>
+<div class="bar"><b>From pixels to an explanation</b>
+<div class="controls"><button id="prev" aria-label="Previous stage">←</button><button id="play">▶ Play</button><button id="next" aria-label="Next stage">→</button></div></div>
+<div id="progress" aria-hidden="true"></div>
+<div class="inspector">
+<figure id="visual">
+<div class="screen">
+<img src="result.jpg" width="804" height="564" alt="Mario is airborne next to a Goomba between two pipes.">
+<svg viewBox="0 0 804 564" aria-hidden="true" id="overlay"></svg>
+</div>
+<figcaption>Slide 10 · Reconstructed overlays</figcaption>
+</figure>
+<div class="readout" ><div class="tag" id="step"></div><h2 id="name" aria-live="polite"></h2><p id="detail"></p><div id="output"></div></div>
+</div>
 <div class="map">
 <svg id="wires" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#989694"/></marker></defs></svg>
 <button id="frame">Frame</button>
@@ -25,14 +37,7 @@
 <button id="ppo">PPO policy</button>
 <button id="llama">Llama 2</button>
 </div>
-<div class="inspector">
-<figure id="visual"></figure>
-<div class="readout">
-<div aria-live="polite" aria-atomic="true"><div class="tag" id="step"></div><h2 id="name"></h2><p id="detail"></p><div id="output"></div></div>
-<div class="controls"><button id="prev" aria-label="Previous stage">←</button><button id="next">Next stage →</button></div>
-</div>
-</div>
-<small>Interactive walkthrough of our proposed framework. Screenshots come from different frames in our slides. The intermediate examples are illustrative.</small>
+<small>Pick a node or play the sequence. The frame and Llama 2 excerpt come from our presentation. I reconstructed the boxes, graph and intermediate signals to illustrate the architecture. This replay runs entirely in your browser.</small>
 </section>
 <article>
 <section><div class="tag">01 / The question</div><div>
@@ -63,5 +68,5 @@
 </article>
 </main>
 <footer><a href="../#presentations">← Back to presentations</a><a href="../media/mario-research.pdf">All 14 slides ↗</a></footer>
-<script src="trace.js"></script>
+<script src="trace.js?v=2"></script>
 </html>
