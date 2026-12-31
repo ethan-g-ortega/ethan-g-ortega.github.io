@@ -5,6 +5,7 @@
 <title>Why did Mario jump? · Ethan Ortega</title>
 <meta name="description" content="A UC Riverside research project on explaining reinforcement learning with YOLOv8, graph attention and Llama 2. Explore both paths from a frame to an explanation.">
 <link rel="stylesheet" href="study.css?v=2">
+<link rel="stylesheet" href="gameplay.css">
 <header><strong>Ethan Ortega</strong><a href="../#presentations">← Presentations</a></header>
 <main>
 <div class="intro">
@@ -13,6 +14,10 @@
 <p>Our language model had a pretty good answer. The hard part was figuring out whether Mario would agree.</p>
 <div class="credits">Ethan Ortega &amp; Will Snyder &nbsp;·&nbsp; <a href="../media/mario-research.pdf">Presentation slides ↗</a></div>
 </div>
+<section id="encounter" aria-label="Tracked gameplay">
+<div class="bar"><b>World 1-1 &nbsp; / &nbsp; Two Goombas</b><span>Slow motion · ½ speed</span></div>
+</section>
+<details id="original"><summary>Explore the original seven-stage architecture</summary>
 <section class="lab" aria-label="Interactive architecture">
 <div class="bar"><b>From pixels to an explanation</b>
 <div class="controls"><button id="prev" aria-label="Previous stage">←</button><button id="play">▶ Play</button><button id="next" aria-label="Next stage">→</button></div></div>
@@ -39,12 +44,12 @@
 </div>
 <small>Pick a node or play the sequence. The frame and Llama 2 excerpt come from our presentation. I reconstructed the boxes, graph and intermediate signals to illustrate the architecture. This replay runs entirely in your browser.</small>
 </section>
+</details>
 <article>
 <section><div class="tag">01 / The question</div><div>
 <h2>It started with a car in the wrong lane.</h2>
 <p>At UCR I presented <a href="https://arxiv.org/abs/2001.08726">a paper on autonomous driving</a>. In one simulated crash, the model’s map put a car in the next lane when it was actually ahead. You could look at that map and spot the mistake. But how would you explain the steering decision?</p>
 <p>On my last slide I suggested pairing that map with a language model. Will and I took the idea somewhere we could watch the same kind of decision play out over and over. We used Super Mario Bros.</p>
-<small><a href="https://www.youtube.com/watch?v=FifjG_Ny3_Y" target="_blank" rel="noopener noreferrer">Watch World 1-1 on YouTube ↗</a> · Let’s Play Forever recorded this playthrough separately from our experiment.</small>
 </div></section>
 <section><div class="tag">02 / The build</div><div>
 <h2>One frame, two different views.</h2>
@@ -69,5 +74,16 @@
 </article>
 </main>
 <footer><a href="../#presentations">← Back to presentations</a><a href="../media/mario-research.pdf">All 14 slides ↗</a></footer>
-<script src="trace.js?v=2"></script>
+<script type="module">
+import {mountGameplay} from './gameplay.js';
+import tracks from './tracks.js';
+const clip=mountGameplay(document.querySelector('#encounter'),{src:'encounter.mp4',tracks,credit:'Reconstructed tracks from a separate recording. A and B mark the Goombas. Edges show proximity, not learned attention.'});
+const info=document.querySelector('.gameplay small');
+const source=document.createElement('a');
+source.href='https://www.youtube.com/watch?v=zLaF9fOqDaQ';
+source.textContent='Source video ↗';
+info.append(' ',source);
+document.querySelector('#original').addEventListener('toggle',e=>{if(e.target.open)clip.pause()});
+</script>
+<script src="trace.js?v=3"></script>
 </html>

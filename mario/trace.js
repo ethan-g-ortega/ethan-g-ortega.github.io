@@ -119,7 +119,7 @@ $('prev').onclick=()=>jump(Math.max(0,current-1));
 $('next').onclick=()=>jump((current+1)%7);
 $('play').onclick=()=>{observer.disconnect();playing?pause():play()};
 const observer=new IntersectionObserver(entries=>{
- if(entries[0].intersectionRatio>=.6&&!motion.matches){observer.disconnect();play()}
+ if(entries[0].isIntersecting&&entries[0].intersectionRatio>=.6&&!motion.matches){observer.disconnect();play()}
 },{threshold:.6});
 select(0);
 observer.observe($('visual'));
