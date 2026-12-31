@@ -1,0 +1,198 @@
+[
+  {
+    "fault": "none",
+    "runs": [
+      {
+        "policy": "blind_retry",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Confirmed"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 1,
+          "decision": "Confirmed"
+        },
+        "failures": []
+      },
+      {
+        "policy": "verify_first",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Confirmed"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 1,
+          "decision": "Confirmed"
+        },
+        "failures": []
+      }
+    ]
+  },
+  {
+    "fault": "before_write",
+    "runs": [
+      {
+        "policy": "blind_retry",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Timeout"
+          },
+          {
+            "operation": "Create appointment",
+            "result": "Confirmed"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 1,
+          "decision": "Confirmed"
+        },
+        "failures": []
+      },
+      {
+        "policy": "verify_first",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Timeout"
+          },
+          {
+            "operation": "Check calendar",
+            "result": "No match"
+          },
+          {
+            "operation": "Create appointment",
+            "result": "Confirmed"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 1,
+          "decision": "Confirmed"
+        },
+        "failures": []
+      }
+    ]
+  },
+  {
+    "fault": "after_write",
+    "runs": [
+      {
+        "policy": "blind_retry",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Timeout"
+          },
+          {
+            "operation": "Create appointment",
+            "result": "Confirmed"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 2,
+          "decision": "Confirmed"
+        },
+        "failures": [
+          "Duplicate booking"
+        ]
+      },
+      {
+        "policy": "verify_first",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Timeout"
+          },
+          {
+            "operation": "Check calendar",
+            "result": "Found"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 1,
+          "decision": "Confirmed"
+        },
+        "failures": []
+      }
+    ]
+  },
+  {
+    "fault": "lookup_unavailable",
+    "runs": [
+      {
+        "policy": "blind_retry",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Timeout"
+          },
+          {
+            "operation": "Create appointment",
+            "result": "Confirmed"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Confirmed"
+          }
+        ],
+        "outcome": {
+          "appointments": 2,
+          "decision": "Confirmed"
+        },
+        "failures": [
+          "Duplicate booking"
+        ]
+      },
+      {
+        "policy": "verify_first",
+        "steps": [
+          {
+            "operation": "Create appointment",
+            "result": "Timeout"
+          },
+          {
+            "operation": "Check calendar",
+            "result": "Unavailable"
+          },
+          {
+            "operation": "Tell customer",
+            "result": "Pending review"
+          }
+        ],
+        "outcome": {
+          "appointments": 1,
+          "decision": "Human review"
+        },
+        "failures": []
+      }
+    ]
+  }
+]

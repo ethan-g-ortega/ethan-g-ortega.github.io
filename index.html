@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ethan Ortega — Software Engineer · AI Agents &amp; Integrations</title>
 <meta name="description" content="At PAM, I built and maintained voice AI integrations for a platform serving 500+ dealerships. Explore my work on agent reliability, model evaluation and operations.">
-<link rel="stylesheet" href="style.css?v=talks1">
+<link rel="stylesheet" href="style.css?v=replay1">
 <link rel="stylesheet" href="playground.css?v=a7b5414e2300">
 <link rel="stylesheet" href="kit.css?v=humdrum1">
 </head>
@@ -148,8 +148,36 @@
   <div class="section-title"><span class="number">02</span><h2>Experience</h2><i></i><span class="label">Side A &nbsp; / &nbsp; Work</span></div>
   <div id="roles"></div>
 </section>
+<section class="block" id="work-in-progress" aria-labelledby="wip-title">
+  <div class="section-title"><span class="number">03</span><h2 id="wip-title">Work in progress</h2><i></i></div>
+  <div class="replay">
+    <div class="replay-copy">
+      <div class="label">Agent evaluation &nbsp; / &nbsp; Prototype</div>
+      <h3>Agent Replay</h3>
+      <p>At PAM, I saw callers get a booking confirmation for an appointment the dealer couldn’t find. I wanted to replay the decision and change one thing at a time.</p>
+      <p>I started with a simulated calendar. If a booking request times out, should the agent try again? Change when the timeout happens and compare the two policies.</p>
+      <div class="replay-links"><a href="https://github.com/ethan-g-ortega/agent-replay">View on GitHub ↗</a><a href="mario/">The research behind it →</a></div>
+    </div>
+    <div class="replay-panel">
+      <label><span class="label">Booking scenario</span>
+        <select disabled>
+          <option value="after_write">Timeout after saving</option>
+          <option value="before_write">Timeout before saving</option>
+          <option value="lookup_unavailable">Timeout and failed lookup</option>
+          <option value="none">No timeout</option>
+        </select>
+      </label>
+      <div aria-live="polite" aria-atomic="true">
+        <div class="replay-run" data-state="failed"><span>Retry immediately</span><strong>2 bookings</strong><ol><li>Timeout</li><li>Confirmed</li></ol></div>
+        <div class="replay-run" data-state="ok"><span>Check first</span><strong>1 booking</strong><ol><li>Timeout</li><li>Found</li></ol></div>
+        <p class="replay-status">The first write succeeded. Checking the calendar prevents a duplicate.</p>
+      </div>
+      <a class="replay-data" href="https://github.com/ethan-g-ortega/agent-replay/blob/main/examples/booking.json">Synthetic traces · View JSON ↗</a>
+    </div>
+  </div>
+</section>
 <section id="projects" class="block">
-  <div class="section-title"><span class="number">03</span><h2>Voice AI playground</h2><i></i><span class="label">Simulation</span></div>
+  <div class="section-title"><span class="number">04</span><h2>Voice AI playground</h2><i></i><span class="label">Simulation</span></div>
   <p class="lead">The scheduler returned HTTP 200 but left the appointment ID blank. Should the agent say you’re booked? Try both policies and inspect the call.</p>
   <div class="modes" id="scenarios" role="group" aria-label="Scheduler response"></div>
 <div class="console">
@@ -202,7 +230,7 @@
 
 </section>
 <section class="block" id="presentations" aria-labelledby="talk-title">
-  <div class="section-title"><span class="number">04</span><h2 id="talk-title">Presentations</h2><i></i><span class="label">UC Riverside &nbsp; / &nbsp; 2024</span></div>
+  <div class="section-title"><span class="number">05</span><h2 id="talk-title">Presentations</h2><i></i><span class="label">UC Riverside &nbsp; / &nbsp; 2024</span></div>
   <div class="talks">
     <article>
       <div class="talk-art">
@@ -241,7 +269,7 @@
   </div>
 </section>
 <section class="block" id="about">
-  <div class="section-title"><span class="number">05</span><h2>Off the clock</h2><i></i><span class="label">Side B &nbsp; / &nbsp; Personal</span></div>
+  <div class="section-title"><span class="number">06</span><h2>Off the clock</h2><i></i><span class="label">Side B &nbsp; / &nbsp; Personal</span></div>
   <div class="personal">
     <div><h3>On my shelf</h3><div id="books"></div></div>
     <div id="drumming"><h3>Behind the kit</h3><div id="video-slot"></div><a href="#drum-room" class="kit-link">Play Humdrum ↓</a></div>
@@ -300,5 +328,6 @@
 </template>
 <script src="content.js?v=e643e503c4e7"></script><script src="engine.js?v=48fb32a4a298"></script><script src="app.js?v=6223245b74b7"></script>
 <script src="portfolio.js?v=418c8f7ae838"></script><script defer src="desk.js?v=6cdf5fd6c6f3"></script>
+<script defer src="agent-replay/replay.js"></script>
 </body>
 </html>
