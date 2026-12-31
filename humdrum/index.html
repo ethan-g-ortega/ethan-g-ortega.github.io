@@ -412,11 +412,11 @@ html.embed body{padding:0 3%;display:flow-root}
 <button data-mode="listen" aria-pressed="false">Listen</button>
 </div>
 <div class="options">
-<select id="level" aria-label="Kit difficulty"><option value="easy">Easy</option><option value="solo">Song pads</option><option value="pair">Kick + snare</option><option value="full">Full kit</option></select>
+<span class="songpad">Songpad</span>
 <select id="speed" aria-label="Playback speed"><option value=".5" selected>50%</option><option value=".75">75%</option><option value="1">100%</option></select>
 <label><input type="checkbox" id="band" checked> Band</label>
 </div>
-<p id="caption">Listen to one bar. After four clicks, copy the colored hits. Single hits keeps one drum at a time.</p>
+<p id="caption">One arrow per hit. Press once for drums that land together.</p>
 <div class="line"><label for="seek" id="measure">Bar 1 / 102</label><span id="time"></span></div>
 <input id="seek" type="range" min="1" max="102" value="1" step="1">
 <div class="line" id="stage" aria-live="polite"><span id="cue">Ready?</span><b id="score"></b></div>
@@ -440,7 +440,7 @@ html.embed body{padding:0 3%;display:flow-root}
 <details><summary>What’s playing?</summary>
 <p>This session uses the tracks from the selected MIDI file. The instruments and vocal melody are synthesized locally. Band toggles the non-drum tracks. Listen plays every MIDI drum event. Play along keeps the reference drums quieter so you can hear your own hits.</p>
 <p>Use A / ← for snare, S / ↓ for kick, W / ↑ for hi-hat and D / → for the song’s accent. You Only Live Once uses side stick and toms on the right. The Adults Are Talking uses ride. Crash cymbals also go right.</p>
-<p>Easy keeps one target per beat and lets the backing play the rest. Song pads plays the whole stack with one press. Full kit splits simultaneous hits across four pads. Kick + snare focuses on two. Notes 28 and 88 are backing effects only.</p>
+<p>Songpad shows one arrow for each moment the drums sound. A single press plays every drum that lands at that instant. Standalone percussion effects use the right pad.</p>
 <p>Echo mode plays the bar, counts four beats, then leaves the drum part to you. Play along runs to the end from the selected bar. Use headphones or wired speakers for the best timing. Esc stops playback.</p></details>
 <script>
 'use strict';
@@ -529,12 +529,6 @@ function selectSong(){
  $('seek').max=bars.length;
  startBar=0;document.body.dataset.mood='';sync();
 }
-function lane(key){
- if([35,36].includes(key))return 'kick';
- if([38,39,40].includes(key))return 'snare';
- if([42,44,46,54].includes(key))return 'hat';
- if([37,47,49,55,57,59].includes(key))return 'accent';
-}
 const directions={snare:'←',kick:'↓',hat:'↑',accent:'→'};
 const rimArt='<ellipse cx="35" cy="27" rx="27" ry="10" fill="#fc6b50"/><ellipse cx="35" cy="22" rx="27" ry="10"/><path d="M14 28L54 4" stroke-width="5"/><path d="M14 28L54 4" stroke="#ffbc43" stroke-width="2"/>';
 const rideArt='<path d="M35 9v30m-11 4 11-7 11 7"/><g transform="rotate(-14 35 18)"><ellipse cx="35" cy="18" rx="31" ry="8" fill="#ffbf2f"/><path d="M27 16q8-14 16 0" fill="#ffec90"/></g>';
@@ -553,27 +547,13 @@ function songPads(bar){
  const hits=[];
  for(const [pos,stack] of stacks){
    const has=(...keys)=>stack.some(n=>keys.includes(n.key));
-   const kind=has(38,39,40)?'snare':has(35,36)?'kick':has(37,47,49,55,57,59)?'accent':has(42,44,46,54)?'hat':null;
-   if(kind)hits.push({kind,pos,bar,stack});
+   const kind=has(38,39,40)?'snare':has(35,36)?'kick':has(37,47,49,55,57,59)?'accent':has(42,44,46,54)?'hat':'accent';
+   hits.push({kind,pos,bar,stack});
  }
  return hits;
 }
-function targets(bar,level){
-  if(level==='easy'){const seen=new Set();return songPads(bar).filter(h=>{const i=Math.floor(h.pos);if(seen.has(i))return false;seen.add(i);return true})}
-  if(level==='solo')return songPads(bar);
-  const out=new Map();
-  for(const n of bars[bar]){
-    if(n.track!==5)continue;
-    const kind=lane(n.key);
-    if(!kind||(['hat','accent'].includes(kind)&&level!=='full'))continue;
-    const key=kind+n.pos;
-    if(!out.has(key))out.set(key,{kind,pos:n.pos,bar,stack:[]});out.get(key).stack.push(n);
-  }
-  return [...out.values()];
-}
 let startBar=0,current=0,mode='concert',run=false,finished=false,period,origin,end,timer,frame,queue=[],cursor=0,targetsAll=[],table=[],extra=0,errors=[],phase='',lastPulse,token=0;
 const fmt=t=>Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0');
-const level=() => mode==='listen'?'full':$('level').value;
 function setCue(text){if($('cue').textContent!==text)$('cue').textContent=text}
 function drawBar(i){
  current=i;kit(i);
@@ -589,15 +569,32 @@ function tile(kind){
 }
 $('targets').append(...lanes.map(tile));
 let visible=new Map(),events=[],head=0,streak=0,feedbackUntil=0;
-const grace=()=>level()==='easy'?.27:.18;
+const grace=()=>.18;
+function rollSpeed(){
+ const height=$('track').clientHeight,size=$('targets').offsetHeight;
+ return Math.max((height-size/2)/2.35,(size+5)*3/period);
+}
 function resetRoll(list){
  $('notes').replaceChildren();visible.clear();events=list;head=0;
+ // Stagger rapid repeats within their lane without shifting the hit times.
+ const previous=new Map();
+ for(const ev of list){
+   const prior=previous.get(ev.h.kind);
+   if(prior && ev.time-prior.time<period*.32){
+     prior.side??=-1;
+     ev.side=-prior.side;
+   }
+   previous.set(ev.h.kind,ev);
+ }
 }
 function scrollRoll(now){
- const height=$('track').clientHeight,size=$('targets').offsetHeight;
- const speed=Math.max((height-size/2)/2.35,(size+5)/period*(level()==='easy'?1:2));
+ const size=$('targets').offsetHeight,speed=rollSpeed();
  while(head<events.length&&events[head].time-now<3){
    const ev=events[head++],el=tile(ev.h.kind);
+   if(ev.side){
+     el.style.marginLeft=ev.side*size*.36+'px';
+     el.style.scale='.66';
+   }
    visible.set(ev,el);$('notes').append(el);
  }
  for(const [ev,el] of visible){
@@ -616,22 +613,20 @@ function pulse(kind){
  animate(t,[{transform:'scale(1.26)',background:'#fff',boxShadow:'0 0 24px white'},{transform:'scale(1)'}],225);
 }
 function sync(){
- table=bars.map((_,i)=>targets(i,level()));
+ table=bars.map((_,i)=>songPads(i));
  last=table.findLastIndex(row=>row.length);drawBar(startBar);
  period=beat/Number($('speed').value);
  resetRoll(table[startBar].map(h=>({h,time:(h.pos-startBar*4)*period+.52})));scrollRoll(0);
  const count=table[startBar].length;
  $('score').textContent=count+' hits';
- $('level').disabled=mode==='listen';
  $('go').disabled=mode==='echo'&&!count;
  $('go').textContent=mode==='echo'?'Start round':mode==='concert'?'Play along':'Play MIDI';
  $('retry').hidden=true;finished=false;
  setCue(count?'Ready?':'Drum rest');
- $('caption').textContent=mode==='listen'?'Watch the arrows rise to the targets.':mode==='echo'?'Listen first. After four clicks, match the arrows at the top.':'Press WASD or the arrow keys when the arrows reach the top.'+(level()==='easy'?' Up to one tap per beat.':'');
+ $('caption').textContent=mode==='listen'?'Watch the arrows rise to the targets.':mode==='echo'?'Listen first. After four clicks, match the arrows at the top.':'Press WASD or the arrow keys when the arrows reach the top.';
 }
 function lock(on){
  document.querySelectorAll('#tools button,.options select,#seek,#song').forEach(el=>el.disabled=on);
- $('level').disabled=on||mode==='listen';
  $('go').hidden=on;$('reset').hidden=!on;$('retry').hidden=true;
 }
 function percussion(n,t,volume,destination=bus){
@@ -707,7 +702,7 @@ async function launch(){
  for(const n of bars.slice(startBar,limit/4).flat()){
    const t=origin+(n.pos-first)*period;
    const duration=Math.min(n.length,limit-n.pos)*period;
-   queue.push({n,t,duration,vol:mode==='concert'?(level()==='easy'?.63:.23):.86});
+   queue.push({n,t,duration,vol:mode==='concert'?.23:.86});
    if(echo&&n.track!==5)queue.push({n,t:t+8*period,duration});
  }
  queue.sort((a,b)=>a.t-b.t);
@@ -796,7 +791,7 @@ $('retry').onclick=launch;
 $('reset').onclick=cancel;
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'Sound off':'Sound on';if(master)master.gain.value=muted?0:.65};
 $('seek').oninput=()=>{startBar=Number($('seek').value)-1;sync()};
-$('speed').onchange=$('level').onchange=sync;
+$('speed').onchange=sync;
 document.querySelectorAll('[data-mode]').forEach(button=>button.onclick=()=>{
  mode=button.dataset.mode;
  document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b===button)));
