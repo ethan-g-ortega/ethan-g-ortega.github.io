@@ -14,7 +14,7 @@ export function sample(samples,t) {
   return b.slice(1).map((v,i)=>a[i+1]+k*(v-a[i+1]));
 }
 
-import tracks from './tracks.js';
+import tracks from './tracks.js?v=6';
 function mountGameplay(host){
   const player=host.querySelector('.gameplay');
   const src='encounter.mp4';
@@ -42,13 +42,22 @@ function mountGameplay(host){
   };
   const diagram=player.querySelector('.architecture');
   const nodes={};
+  const names={ppo:'PPO policy',gat:'GAT',tokens:'Tokens',graph:'Graph'};
+  const values={ppo:'action',gat:'reward',tokens:'context'};
   let selected=null,active=null,dragging=false;
   for(const id of Object.keys(notes)){
     const node=nodes[id]=document.createElement('button');
     node.dataset.stage=id;
-    node.textContent=byId(id).textContent;
+    const title=document.createElement('span');
+    title.textContent=names[id]||byId(id).textContent;
+    node.append(title);
+    if(values[id]){
+      node.id=id;
+      const value=document.createElement('small');
+      value.id=values[id];node.append(value);
+    }
     node.setAttribute('aria-controls','stage-info');
-    node.onclick=()=>byId(id).click();
+    if(!values[id])node.onclick=()=>byId(id).click();
     diagram.append(node);
   }
   const edges=[['frame','yolo'],['frame','ppo'],['yolo','graph'],['graph','gat'],['graph','tokens'],['gat','llama'],['tokens','llama'],['ppo','llama']];
@@ -89,14 +98,13 @@ function draw(){
     node.setAttribute('aria-controls','stage-info');
     node.onclick=()=>{
       started=true;video.pause();selected=id;highlight(id);
-      player.querySelectorAll('.flow button').forEach(b=>b.setAttribute('aria-pressed',String(b===node)));
-      player.querySelector('.inspect b').textContent=node.textContent;
+      player.querySelectorAll('.head button').forEach(b=>b.setAttribute('aria-pressed',String(b===node)));
+      player.querySelector('.inspect b').textContent=id==='tokens'?'Graph tokenizer':names[id]||node.textContent;
       player.querySelector('.inspect p').textContent=description;
-      const info=player.querySelector('.inspect');
-      if(info.getBoundingClientRect().bottom>innerHeight)info.scrollIntoView({block:'nearest'});
+
     };
   }
-  const colors=['#ff9499','#8ff6d9','#ffe286','#bfb4ff'];
+  const colors=['#ff9499','#8ff6d9','#ffe286','#bfb4ff','#8ed4ff','#ffa964'];
   function context(el) {
     const scale=Math.min(2,devicePixelRatio);
     const {width:w,height:h}=el.getBoundingClientRect();
@@ -121,15 +129,16 @@ function draw(){
     const {w,h,ctx}=plot;
     const visible=[];
     tracks.forEach(({label:name,samples},id)=>{
-      const rect=sample(samples,t);if(!rect)return;
+      const frameTime=Math.min(106,Math.floor(t*30+0.0001))/30;
+      const rect=sample(samples,Math.round(frameTime*1e5)/1e5);if(!rect)return;
       const [x,y,bw,bh]=rect.map((n,i)=>n/(i%2?video.videoHeight:video.videoWidth));
       const color=colors[id%colors.length];
       if(boxes.checked){
         const c=image.ctx;
         c.strokeStyle='#161616';c.lineWidth=4;c.strokeRect(x*image.w,y*image.h,bw*image.w,bh*image.h);
         c.strokeStyle=color;c.lineWidth=2;c.strokeRect(x*image.w,y*image.h,bw*image.w,bh*image.h);
-        if(id===1||id===2)label(c,(x+bw/2)*image.w,image.h-18,name.at(-1),color,image.w);
-        if(id===0)label(c,(x+bw/2)*image.w,Math.max(0,y*image.h-20),name,color,image.w);
+        if(image.w>=260&&(id===1||id===2))label(c,(x+bw/2)*image.w,image.h-18,name.at(-1),color,image.w);
+        if(id===0&&image.w>=220)label(c,(x+bw/2)*image.w,Math.max(0,y*image.h-20),name,color,image.w);
       }
       visible.push({id,name,color,x:x+bw/2,y:y+bh/2});
     });
@@ -139,9 +148,9 @@ function draw(){
     for(const n of visible){
       n.px=34+n.x*(w-68);
       n.py=23+n.y*(h-55);
-      if(n.id===3){
-        n.px=Math.max(26,n.px-50);
-        n.py=Math.max(32,n.py-40);
+      if(n.id>=3){
+        n.px=n.id===4?28:n.id===5?w-28:Math.max(35,Math.min(w-35,n.px));
+        n.py=Math.min(32,h*.20);
       }
     }
     const left=visible.find(n=>n.id===1),right=visible.find(n=>n.id===2);
@@ -149,7 +158,11 @@ function draw(){
       left.px=Math.min(left.px,right.px-48);
     }
     if(hero){
-      hero.py=Math.max(32,hero.py-Math.min(h*.22,60));
+      hero.py= Math.max(15,hero.y*(h-49)+10);
+      hero.px=w*.48;
+      const pipe=visible.find(n=>n.id===3);
+      if(pipe)pipe.px=pipe.px<hero.px?Math.max(36,Math.min(hero.px-70,pipe.px)):Math.min(w-40,Math.max(hero.px+70,pipe.px));
+      for(const n of [left,right])if(n)n.py=h-13;
 
       const others=visible.filter(n=>n!==hero);
       for(const n of others)n.d=Math.hypot((n.x-hero.x)*video.videoWidth,(n.y-hero.y)*video.videoHeight);
@@ -162,8 +175,7 @@ function draw(){
     }
     visible.forEach(n=>{
       const x=n.px,y=n.py;
-      ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fillStyle=n.color;ctx.fill();
-      label(ctx,x,n.id===0||n.id===3?y-31:y+9,n.name.replace('Goomba ',''),n.color,w);
+      label(ctx,x,y-10,n.name.replace('Goomba ',''),n.color,w);
     });
     player.querySelector('.nearest').textContent=closest?'Nearest · '+closest.name+' · '+Math.round(closest.d)+' px':'Waiting for a pair';
     const phase=t<.75?0:t<1.5?1:t<2.9?2:3;
@@ -172,11 +184,9 @@ function draw(){
     const action=t<.26?'Jump onto pipe':t<.68?'Land on pipe':t<1.46?'Jump toward B':t<1.84?'Bounce off B':t<2.35?'Move right':t<2.9?'Jump toward A':t<3.26?'Bounce off A':'Land on ground';
     byId('action').textContent=action;
     byId('reward').textContent='Reward +';
-    byId('context').textContent=closest?'Near '+closest.name:'No neighbor';
+    byId('context').textContent=closest?closest.name:'—';
     clauses.forEach((el,i)=>el.classList.toggle('lit',i===phase));
-    for(const [id,cue] of [['graph',0],['tokens',1],['ppo',2],['gat',3]]){
-      byId(id).classList.toggle('cue',cue===phase);
-    }
+
     player.querySelector('output').textContent=t.toFixed(2)+' s';
     if(!video.seeking&&!dragging)seek.value=t;
   }

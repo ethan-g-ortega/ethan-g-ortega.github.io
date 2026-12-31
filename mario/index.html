@@ -4,20 +4,17 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why did Mario jump? · Ethan Ortega</title>
 <meta name="description" content="A UC Riverside research project on explaining reinforcement learning with YOLOv8, graph attention and Llama 2. Explore both paths from a frame to an explanation.">
-<link rel="stylesheet" href="study.css?v=4">
-<link rel="stylesheet" href="gameplay.css?v=5">
+<link rel="stylesheet" href="study.css?v=6">
+<link rel="stylesheet" href="gameplay.css?v=6">
 <header><strong>Ethan Ortega</strong><a href="../#presentations">← Presentations</a></header>
 <main>
 <div class="intro">
 <div class="tag">UC Riverside &nbsp; / &nbsp; Original research &nbsp; / &nbsp; 2024</div>
 <h1>Why did Mario jump<span>?</span></h1>
-<p>Our language model had a pretty good answer. The hard part was figuring out whether Mario would agree.</p>
-<div class="credits">Ethan Ortega &amp; Will Snyder &nbsp;·&nbsp; <a href="../media/mario-research.pdf">Presentation slides ↗</a></div>
 </div>
 <section id="encounter" aria-label="Interactive architecture replay">
-<div class="bar"><b>World 1-1 &nbsp; / &nbsp; From frame to explanation</b><select aria-label="Playback speed"><option value=".25">¼ speed</option><option selected value=".5">½ speed</option><option value="1">Full speed</option></select></div>
 <div class="gameplay">
-<div class="playback"><button type="button">▶ Play</button><input aria-label="Gameplay position" type="range" min="0" max="1" value="0" step="0.001"><output>0.00 s</output></div>
+<div class="playback"><button type="button">▶ Play</button><input aria-label="Gameplay position" type="range" min="0" max="1" value="0" step="0.001"><output>0.00 s</output><select aria-label="Playback speed"><option value=".25">¼ speed</option><option selected value=".5">½ speed</option><option value="1">Full speed</option></select></div>
 <div class="flow">
 <div class="input">
 <div class="head"><button id="frame">Frame</button><span>→</span><button id="yolo">YOLOv8</button><label><input type="checkbox" checked id="boxes"> Boxes</label></div>
@@ -25,26 +22,24 @@
 </div>
 <div class="relations">
 <div class="head"><button id="graph">Scene graph</button><span class="nearest"></span></div>
-<div class="plot"><canvas aria-label="Scene graph of Mario, two Goombas and a pipe"></canvas></div>
-</div>
-<div class="path policy"><button id="ppo">PPO policy</button><span id="action"></span></div>
-<div class="path reasoning">
-<div><button id="gat">GAT</button><span id="reward"></span></div>
-<div><button id="tokens">Graph tokenizer</button><span id="context"></span></div>
-</div>
-<div class="response">
-<div class="head"><button id="llama">Llama 2</button><a href="../media/mario-research.pdf#page=10">Slide 10 ↗</a></div>
-<p><span class="lit">“Mario is currently facing a group of goombas…”</span><span>“…he’s been paying a lot of attention to them.”</span><span>“…it’s likely that he’s going to try to jump on top of them to defeat them.”</span><span>“The graph predicts a positive reward for this action…”</span></p>
-</div>
+<div class="plot"><canvas aria-label="Scene graph of Mario, two Goombas and passing pipes"></canvas></div>
 </div>
 <div class="architecture" role="group" aria-label="Architecture diagram">
 <svg aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#aaa"/></marker></defs></svg>
 </div>
-<div id="stage-info" class="inspect" aria-live="polite"><b>Explore the architecture</b><p>Select a diagram node or underlined stage to pause and inspect it. Scrub the timeline to follow the same moment across both branches.</p></div>
+<div class="response">
+<div class="head"><button id="llama">Llama 2</button><span>Replay</span><a href="../media/mario-research.pdf#page=10">Slide 10 ↗</a></div>
+<p><span class="lit">“Mario is currently facing a group of goombas…”</span><span>“…he’s been paying a lot of attention to them.”</span><span>“…it’s likely that he’s going to try to jump on top of them to defeat them.”</span><span>“The graph predicts a positive reward for this action…”</span></p>
+</div>
+</div>
+<div id="stage-info" class="inspect" aria-live="polite"><b>Explore the architecture</b><p>Select any stage to pause and inspect it.</p></div>
 <small>This <a href="https://www.youtube.com/watch?v=zLaF9fOqDaQ">separate playthrough ↗</a> illustrates our architecture. I reconstructed the tracks and action labels. The bright edge connects Mario to the nearest tracked object. The reward prediction and Llama 2 excerpts are from slide 10. The demo replays them without running the models.</small>
 </div>
 </section>
 <article>
+<div class="lead"><p>Our language model had a pretty good answer. The hard part was figuring out whether Mario would agree.</p>
+<div class="credits">Ethan Ortega &amp; Will Snyder &nbsp;·&nbsp; <a href="../media/mario-research.pdf">Presentation slides ↗</a></div>
+</div>
 <section><div class="tag">01 / The question</div><div>
 <h2>It started with a car in the wrong lane.</h2>
 <p>At UCR I presented <a href="https://arxiv.org/abs/2001.08726">a paper on autonomous driving</a>. In one simulated crash, the model’s map put a car in the next lane when it was actually ahead. You could look at that map and spot the mistake. But how would you explain the steering decision?</p>
@@ -73,5 +68,5 @@
 </article>
 </main>
 <footer><a href="../#presentations">← Back to presentations</a><a href="../media/mario-research.pdf">All 14 slides ↗</a></footer>
-<script type="module" src="gameplay.js?v=5"></script>
+<script type="module" src="gameplay.js?v=6"></script>
 </html>
