@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ethan Ortega — Software Engineer · AI Agents &amp; Integrations</title>
 <meta name="description" content="At PAM, I built and maintained voice AI integrations for a platform serving 500+ dealerships. Explore my work on agent reliability, model evaluation and operations.">
-<link rel="stylesheet" href="style.css?v=memory1">
+<link rel="stylesheet" href="style.css?v=talks1">
 <link rel="stylesheet" href="playground.css?v=a7b5414e2300">
 <link rel="stylesheet" href="kit.css?v=humdrum1">
 </head>
@@ -14,7 +14,7 @@
 <header>
   <a class="brand" href="#top"><svg viewBox="0 0 38 38" width="38" height="38" aria-hidden="true"><path d="M3 16v6m6-12v18m6-24v30m6-22v14m6-18v22m6-15v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>Ethan Ortega</a>
   <nav id="nav" aria-label="Portfolio">
-    <a href="#cases">Case studies</a><a href="#career">Experience</a><a href="#projects">Playground</a><a href="#about">Off the clock</a>
+    <a href="#cases">Case studies</a><a href="#career">Experience</a><a href="#projects">Playground</a><a href="#presentations">Presentations</a><a href="#about">Off the clock</a>
   </nav>
   <a class="contact" href="#contact">Get in touch <span>↗</span></a>
   <button class="menu" aria-controls="nav" aria-expanded="false">Menu</button>
@@ -201,8 +201,47 @@
 <noscript>Enable JavaScript to run the booking simulation.</noscript>
 
 </section>
+<section class="block" id="presentations" aria-labelledby="talk-title">
+  <div class="section-title"><span class="number">04</span><h2 id="talk-title">Presentations</h2><i></i><span class="label">UC Riverside &nbsp; / &nbsp; 2024</span></div>
+  <div class="talks">
+    <article>
+      <div class="talk-art">
+        <svg viewBox="0 0 320 104" aria-hidden="true">
+          <path fill="#161616" d="M0 104 116 36H204L320 104Z"/>
+          <path stroke="#ff7378" stroke-width="2" d="M14 104 119 36M306 104 201 36"/>
+          <path stroke="#eee9db" stroke-dasharray="10 6" stroke-width="3" d="M110 104 146 36M210 104 174 36"/>
+          <path fill="#ff7378" d="M140 72V59L145 49H175L180 59V72H174V68H146V72Z"/>
+          <path fill="#161616" d="M146 57 149 52H171L174 57Z"/>
+          <path stroke="#fff" stroke-width="3" d="M143 62h8m18 0h8"/>
+          <path stroke="#f1f0ed" fill="none" d="M131 51V41H141M179 41H189V51M189 70V80H179M141 80H131V70"/>
+          <path fill="#292929" d="M38 36V24H53V11H69V29H78V19H91V36ZM231 36V17H247V26H255V5H273V36Z"/>
+        </svg>
+      </div>
+      <div class="label">01 &nbsp; / &nbsp; Paper presentation</div>
+      <h3>Which lane was the car in?</h3>
+      <p>In one simulation, a self-driving car crashed. The model’s map put the other car one lane over. It was actually straight ahead.</p>
+      <p>I presented a paper on how to visualize what a driving agent sees. I ended my talk with a question that became my next project. Could a language model explain why the agent acted the way it did?</p>
+      <div class="talk-links"><a href="https://docs.google.com/presentation/d/1HJ7HrB46xMREkQi92A_aJIxITcISScT_/preview" target="_blank" rel="noopener">My slides ↗</a><a href="https://arxiv.org/abs/2001.08726" target="_blank" rel="noopener">Original paper ↗</a></div>
+    </article>
+    <article>
+      <div class="talk-art">
+        <svg viewBox="0 0 320 104" aria-hidden="true">
+          <path fill="#232323" d="M0 94H96V82H112V70H128V58H144V104H0ZM206 104V76H222V64H238V52H254V40H270V28H286V16H302V4H320V104Z"/>
+          <path d="M58 82Q141 -44 215 68" fill="none" stroke="#242424" stroke-width="2.5" stroke-dasharray="5 5"/>
+          <path fill="#f5f0df" stroke="#242424" stroke-width="2" d="M51 76H65V90H51ZM130 13H144V27H130ZM208 61H222V75H208Z"/>
+          <path fill="#f5f0df" stroke="#232323" stroke-width="3" d="M158 52h32v26h-32zM168 62h12M174 56v12"/>
+        </svg>
+      </div>
+      <div class="label">02 &nbsp; / &nbsp; Original research</div>
+      <h3>Why did Mario jump?</h3>
+      <p>Will Snyder and I tested that question in Super Mario Bros. Will trained the agent with PPO. I used YOLOv8 to detect objects, a graph attention network to connect them, and Llama 2 to explain the action.</p>
+      <p>The explanations sounded convincing, but they lined up poorly with the agent’s moves. Our next idea was to train the agent on the same graph we used to explain it.</p>
+      <div class="talk-links"><a href="media/mario-research.pdf" target="_blank" rel="noopener">Our slides ↗</a><span>PDF · 14 slides</span></div>
+    </article>
+  </div>
+</section>
 <section class="block" id="about">
-  <div class="section-title"><span class="number">04</span><h2>Off the clock</h2><i></i><span class="label">Side B &nbsp; / &nbsp; Personal</span></div>
+  <div class="section-title"><span class="number">05</span><h2>Off the clock</h2><i></i><span class="label">Side B &nbsp; / &nbsp; Personal</span></div>
   <div class="personal">
     <div><h3>On my shelf</h3><div id="books"></div></div>
     <div id="drumming"><h3>Behind the kit</h3><div id="video-slot"></div><a href="#drum-room" class="kit-link">Play Humdrum ↓</a></div>
