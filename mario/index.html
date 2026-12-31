@@ -5,7 +5,7 @@
 <title>Why did Mario jump? · Ethan Ortega</title>
 <meta name="description" content="A UC Riverside research project on explaining reinforcement learning with YOLOv8, graph attention and Llama 2. Explore both paths from a frame to an explanation.">
 <link rel="stylesheet" href="study.css?v=4">
-<link rel="stylesheet" href="gameplay.css?v=4">
+<link rel="stylesheet" href="gameplay.css?v=5">
 <header><strong>Ethan Ortega</strong><a href="../#presentations">← Presentations</a></header>
 <main>
 <div class="intro">
@@ -17,6 +17,7 @@
 <section id="encounter" aria-label="Interactive architecture replay">
 <div class="bar"><b>World 1-1 &nbsp; / &nbsp; From frame to explanation</b><select aria-label="Playback speed"><option value=".25">¼ speed</option><option selected value=".5">½ speed</option><option value="1">Full speed</option></select></div>
 <div class="gameplay">
+<div class="playback"><button type="button">▶ Play</button><input aria-label="Gameplay position" type="range" min="0" max="1" value="0" step="0.001"><output>0.00 s</output></div>
 <div class="flow">
 <div class="input">
 <div class="head"><button id="frame">Frame</button><span>→</span><button id="yolo">YOLOv8</button><label><input type="checkbox" checked id="boxes"> Boxes</label></div>
@@ -36,8 +37,10 @@
 <p><span class="lit">“Mario is currently facing a group of goombas…”</span><span>“…he’s been paying a lot of attention to them.”</span><span>“…it’s likely that he’s going to try to jump on top of them to defeat them.”</span><span>“The graph predicts a positive reward for this action…”</span></p>
 </div>
 </div>
-<div class="playback"><button type="button">▶ Play</button><input aria-label="Gameplay position" type="range" min="0" max="1" value="0" step="0.001"><output>0.00 s</output></div>
-<div id="stage-info" class="inspect" aria-live="polite"><b>Explore the architecture</b><p>Select any underlined stage to pause and inspect it. Scrub the timeline to follow the same moment across both branches.</p></div>
+<div class="architecture" role="group" aria-label="Architecture diagram">
+<svg aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#aaa"/></marker></defs></svg>
+</div>
+<div id="stage-info" class="inspect" aria-live="polite"><b>Explore the architecture</b><p>Select a diagram node or underlined stage to pause and inspect it. Scrub the timeline to follow the same moment across both branches.</p></div>
 <small>This <a href="https://www.youtube.com/watch?v=zLaF9fOqDaQ">separate playthrough ↗</a> illustrates our architecture. I reconstructed the tracks and action labels. The bright edge connects Mario to the nearest tracked object. The reward prediction and Llama 2 excerpts are from slide 10. The demo replays them without running the models.</small>
 </div>
 </section>
@@ -70,5 +73,5 @@
 </article>
 </main>
 <footer><a href="../#presentations">← Back to presentations</a><a href="../media/mario-research.pdf">All 14 slides ↗</a></footer>
-<script type="module" src="gameplay.js?v=4"></script>
+<script type="module" src="gameplay.js?v=5"></script>
 </html>

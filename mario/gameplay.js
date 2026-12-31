@@ -22,7 +22,7 @@ function mountGameplay(host){
   const clauses=player.querySelectorAll('.response p span');
   const boxes=byId('boxes');
   const video=player.querySelector('video'), [overlay,graph]=player.querySelectorAll('canvas');
-  const seek=player.querySelector('input'),button=player.querySelector('.playback button');
+  const seek=player.querySelector('.playback input[type=range]'),button=player.querySelector('.playback button');
   const note=player.querySelector('small');
   video.muted=true;
   video.src=src;
@@ -40,12 +40,55 @@ function mountGameplay(host){
     ppo:'Will trained a policy with Proximal Policy Optimization. It chose actions from game observations independently of the graph. Here the action is inferred from the recorded motion.',
     llama:'We supplied Llama 2 with scene relationships, a reward prediction and the policy action. The highlighted phrases show how those inputs appear in one saved explanation. The words were never evidence of what the policy actually considered.'
   };
+  const diagram=player.querySelector('.architecture');
+  const nodes={};
+  let selected=null,active=null,dragging=false;
+  for(const id of Object.keys(notes)){
+    const node=nodes[id]=document.createElement('button');
+    node.dataset.stage=id;
+    node.textContent=byId(id).textContent;
+    node.setAttribute('aria-controls','stage-info');
+    node.onclick=()=>byId(id).click();
+    diagram.append(node);
+  }
+  const edges=[['frame','yolo'],['frame','ppo'],['yolo','graph'],['graph','gat'],['graph','tokens'],['gat','llama'],['tokens','llama'],['ppo','llama']];
+
+function draw(){
+ const svg=diagram.querySelector('svg'),box=svg.getBoundingClientRect();
+ svg.querySelectorAll('line').forEach(l=>l.remove());
+ for(const [a,b] of edges){
+  const rect=id=>{const r=nodes[id].getBoundingClientRect();return {x:r.left-box.left+r.width/2,y:r.top-box.top+r.height/2,w:r.width,h:r.height}};
+  const u=rect(a),v=rect(b),dx=v.x-u.x,dy=v.y-u.y;
+  const t=r=>Math.min(r.w/2/Math.abs(dx),r.h/2/Math.abs(dy));
+  const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+  const start=t(u),end=t(v)+3/Math.hypot(dx,dy);
+  for(const [k,n] of Object.entries({x1:u.x+dx*start,y1:u.y+dy*start,x2:v.x-dx*end,y2:v.y-dy*end}))line.setAttribute(k,n);
+  line.dataset.ends=a+' '+b;
+  svg.append(line);
+ }
+ highlight(active);
+}
+  new ResizeObserver(draw).observe(diagram);
+  function highlight(id){
+    active=id;
+    for(const [key,node] of Object.entries(nodes)){
+      node.classList.toggle('hot',key===id);
+      node.setAttribute('aria-pressed',String(key===selected));
+    }
+    diagram.querySelectorAll('line').forEach(l=>l.classList.toggle('hot',l.dataset.ends.split(' ').includes(id)));
+  }
+  const info=byId('stage-info'),intro=info.innerHTML;
+  function follow(){
+    if(!selected)return;
+    selected=null;info.innerHTML=intro;
+    player.querySelectorAll('[aria-pressed]').forEach(b=>b.setAttribute('aria-pressed','false'));
+  }
   for(const [id,description] of Object.entries(notes)){
     const node=byId(id);
     node.setAttribute('aria-pressed','false');
     node.setAttribute('aria-controls','stage-info');
     node.onclick=()=>{
-      started=true;video.pause();
+      started=true;video.pause();selected=id;highlight(id);
       player.querySelectorAll('.flow button').forEach(b=>b.setAttribute('aria-pressed',String(b===node)));
       player.querySelector('.inspect b').textContent=node.textContent;
       player.querySelector('.inspect p').textContent=description;
@@ -124,6 +167,8 @@ function mountGameplay(host){
     });
     player.querySelector('.nearest').textContent=closest?'Nearest · '+closest.name+' · '+Math.round(closest.d)+' px':'Waiting for a pair';
     const phase=t<.75?0:t<1.5?1:t<2.9?2:3;
+    const stage=['graph','tokens','ppo','gat'][phase];
+    if(!selected&&active!==stage)highlight(stage);
     const action=t<.26?'Jump onto pipe':t<.68?'Land on pipe':t<1.46?'Jump toward B':t<1.84?'Bounce off B':t<2.35?'Move right':t<2.9?'Jump toward A':t<3.26?'Bounce off A':'Land on ground';
     byId('action').textContent=action;
     byId('reward').textContent='Reward +';
@@ -133,7 +178,7 @@ function mountGameplay(host){
       byId(id).classList.toggle('cue',cue===phase);
     }
     player.querySelector('output').textContent=t.toFixed(2)+' s';
-    if(!video.seeking)seek.value=t;
+    if(!video.seeking&&!dragging)seek.value=t;
   }
   let pending;
   function loop(){
@@ -143,11 +188,19 @@ function mountGameplay(host){
   }
   video.onloadedmetadata=()=>{seek.max=video.duration;render(0)};
   video.onloadeddata=video.onseeked=()=>render(video.currentTime);
-  video.onplay=()=>{button.textContent='Ⅱ Pause';player.classList.add('running');loop()};
+  video.onplay=()=>{follow();button.textContent='Ⅱ Pause';player.classList.add('running');loop()};
   video.onpause=()=>{player.classList.remove('running');button.textContent='▶ Play';render(video.currentTime)};
   video.onerror=()=>{note.textContent='Video unavailable. Select any stage to inspect the architecture.';button.disabled=seek.disabled=true};
   let started=false;
-  seek.oninput=()=>{started=true;video.pause();video.currentTime=Number(seek.value)};
+  seek.onpointerdown=()=>{dragging=true;started=true;video.pause()};
+  function finishDrag(){if(dragging){dragging=false;render(video.currentTime)}}
+  window.addEventListener('pointerup',finishDrag);
+  window.addEventListener('pointercancel',finishDrag);
+  seek.oninput=()=>{
+    const t=seek.valueAsNumber;
+    started=true;follow();video.pause();video.currentTime=t;
+    render(t);
+  };
   button.onclick=()=>{started=true;video.paused?video.play():video.pause()};
   new ResizeObserver(()=>render(video.currentTime)).observe(player);
   new IntersectionObserver(([entry])=>{
