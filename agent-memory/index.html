@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Who gets to remember “Friday works”? · Ethan Ortega</title>
-<meta name="description" content="A field note from Second Brain Lab’s San Francisco workshop on agent memory, and a booking test I’d run at a tattoo shop.">
+<meta name="description" content="Should AI agents share memory? A tattoo booking example explores private context, shared decisions and how to test for stale information.">
 <style>
 :root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
 *{box-sizing:border-box}
@@ -39,6 +39,12 @@ footer{border-top:1px solid var(--line);padding-bottom:60px}
 section{padding:34px 0}
 .tag{color:var(--accent)}
 .intro p a{color:inherit}
+dl{margin:24px 0 0}
+dt{color:var(--accent);font-weight:600}
+dd{margin:3px 0 0}
+dd+dt{margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}
+code{margin-top:14px}
+strong{font-weight:600}
 </style>
 </head>
 <body>
@@ -60,11 +66,40 @@ section{padding:34px 0}
 </div>
 </section>
 <section>
-<h2 class="tag">The handoff</h2>
+<h2 class="tag">Four kinds of memory</h2>
 <div>
-<p>Here’s how I’d split the memory. The intake agent can keep the conversation, including why Friday works, while it sorts out this request. The scheduling agent needs the specific date the client agreed to. Once the shop books it, both agents should use the same appointment ID to check the calendar.</p>
-<p>If I were training the model, I’d teach it to distinguish a one-time exception from a preference. I’d keep “prefers Fridays” off the client’s profile. That little leap turns a day off into a standing preference. Once other agents can read it, one bad guess starts to look like something the client actually said.</p>
-<p>The test I’d run is a second conversation. Move the appointment to Tuesday, then have the client ask a different agent, “When am I coming in?” It should say Tuesday. Six months later, when they come back for another piece, it should ask what day works.</p>
+<p>Before deciding who gets access, I’d ask what we’re trying to remember. Here’s how I’d apply the <a href="https://docs.langchain.com/oss/python/concepts/memory">memory types described in LangChain’s guide</a> to that one message.</p>
+<dl>
+<dt>Working memory · What’s happening now?</dt>
+<dd>The intake agent needs the last few messages to resolve which Friday the client means. I’d keep the proposed date and any unanswered questions in the current session.</dd>
+<dt>Episodic memory · What happened?</dt>
+<dd>The client accepted a particular Friday because they took time off. If the shop needs a record of that exchange, I’d attach it to this request with a timestamp and a link to the original message.</dd>
+<dt>Semantic memory · What do we know about the client?</dt>
+<dd>“I usually have Fridays off” could justify saving a scheduling preference. “I took the day off” gives me one observation. I’d leave the preference field empty.</dd>
+<dt>Procedural memory · How do we handle a booking?</dt>
+<dd>Only confirm a slot after the calendar returns a booking ID. I’d enforce that rule in the booking code so it still holds if the model skips a step.</dd>
+</dl>
+</div>
+</section>
+<section>
+<h2 class="tag">Who gets access?</h2>
+<div>
+<p><strong>Give each agent its own memory</strong> and the scheduler can do its job without seeing why the client took time off. The cost shows up after a reschedule. If intake keeps its own copy of Friday and scheduling moves the appointment to Tuesday, both agents can give confident answers that disagree.</p>
+<p><strong>Give every agent one shared history</strong> and a new agent can pick up where the last one left off. But now a summary that says “prefers Fridays” can influence every future booking. If three agents repeat that summary, I still have exactly one source.</p>
+<p>I’d keep working memory private and share a small, structured record. Intake can propose a date. Only the scheduling service can mark it confirmed. Both agents can use the appointment ID to read the current time from the calendar.</p>
+<figure>
+<figcaption>What crosses the handoff · example</figcaption>
+<code>Intake → Scheduling<br>request_id = R17<br>requested_date = 2027-01-08 (Friday)<br><br>Calendar → Both agents<br>appointment_id = A42<br>scheduled_date = 2027-01-12 (Tuesday)<br>revision = 2</code>
+</figure>
+<p>That extra calendar lookup costs time on a voice call. I’d pay it when someone asks when to show up. A similarity search could retrieve the Friday conversation perfectly and still give the wrong answer about Tuesday.</p>
+</div>
+</section>
+<section>
+<h2 class="tag">The test I’d run</h2>
+<div>
+<p>Book Friday, move it to Tuesday, then replay the original Friday confirmation out of order. I’d have the scheduling service ignore revision 1 once it’s seen revision 2. If the provider doesn’t supply revisions, I’d use the notification as a reason to fetch the current booking again.</p>
+<p>Then I’d open a fresh chat with a different agent and ask, “When am I coming in?” It should say Tuesday. Six months later, when the client comes back for another piece, it should ask what day works.</p>
+<p>I’d score those answers separately. An agent can get the appointment right and still invent a habit.</p>
 </div>
 </section>
 </article>
