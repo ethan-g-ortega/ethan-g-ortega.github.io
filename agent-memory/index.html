@@ -45,6 +45,39 @@ dd{margin:3px 0 0}
 dd+dt{margin-top:17px;padding-top:17px;border-top:1px solid var(--line)}
 code{margin-top:14px}
 strong{font-weight:600}
+
+.intro{display:grid;grid-template-columns:1fr 34%;gap:5%;align-items:center}
+.intro h1{font-size:clamp(44px,6vw,70px)}
+.poster img{display:block;width:100%;height:auto;border-radius:8px}
+.poster{font:12px/1.5 var(--mono);color:var(--muted);text-decoration:none}
+.poster span{display:block;margin-top:8px}
+.poster:hover span{text-decoration:underline}
+section.compare{display:block}
+.compare>div{max-width:none;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.compare h2{margin-bottom:20px}
+.compare p{font-size:17px;line-height:1.55}
+.map{margin:0 0 16px;padding:clamp(12px,2vw,22px);background:#1b1b1b}
+.map figcaption{color:var(--accent);margin-bottom:18px}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6%}
+.node{text-align:center;background:#343434;border-radius:5px;padding:10px 4px;font:600 15px/1.35 'Helvetica Neue',Arial,sans-serif;display:grid;align-content:center}
+.node span{display:block;color:var(--muted);font:13px/1.45 var(--mono);margin-top:4px}
+.store{background:#302528;border:1px solid #a66467}
+.store span{color:#ffc4c5}
+.flow{width:100%;height:60px;display:block;stroke:var(--accent);fill:none;stroke-width:1.6}
+.map .note{text-align:center;color:var(--muted);font:13px/1.4 var(--mono);margin-top:14px}
+.hybrid{margin:24px 0}
+.hybrid .node{padding:12px 6px}
+.arrow{text-align:center;font:13px/1.4 var(--mono);color:var(--accent);padding:6px 0}
+.arrow:after{display:block;content:'↓';font:24px/1 Arial}
+.hybrid .store{background:#1c302c;border-color:#569f8e}
+.hybrid .store span{color:#a0dfcd}
+@media(max-width:720px){
+ .intro,.compare>div{display:block}
+ .poster{display:block;max-width:360px;margin:28px auto 0}
+ .compare>div>div+div{margin-top:30px}
+ .node{font-size:14px}
+ .node span,.arrow,.map .note{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -52,9 +85,12 @@ strong{font-weight:600}
 <main>
 <article>
 <div class="intro">
+<div>
 <div class="tag">Field notes &nbsp; / &nbsp; San Francisco &nbsp; / &nbsp; 30 Dec 2026</div>
 <h1>Who gets to remember <em>“Friday works”?</em></h1>
 <p>At <a href="https://luma.com/xvwjvovv">Second Brain Lab’s workshop on long-term memory</a>, I met people building AI tools for healthcare, finance and law. I left thinking about a tattoo appointment.</p>
+</div>
+<a class="poster" href="https://luma.com/xvwjvovv"><img src="beyond-chatbots.jpg" width="800" height="800" alt="Beyond Chatbots: Building AI Agents with Long-Term Memory, a Second Brain Lab workshop featuring Henry Kendall"><span>Event artwork · Second Brain Lab ↗</span></a>
 </div>
 <section>
 <h2 class="tag">The discussion</h2>
@@ -81,15 +117,50 @@ strong{font-weight:600}
 </dl>
 </div>
 </section>
-<section>
+<section class="compare">
 <h2 class="tag">Who gets access?</h2>
 <div>
+<div>
+<figure class="map">
+<figcaption>01 / Private memory</figcaption>
+<div class="pair"><div class="node">Intake agent</div><div class="node">Scheduling agent</div></div>
+<svg class="flow" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M47 1V59 M44 8l3 -7 3 7 M44 52l3 7 3 -7"/><path d="M153 1V59 M150 8l3 -7 3 7 M150 52l3 7 3 -7"/></svg>
+<div class="pair"><div class="node store">Intake notes<span>Friday · v1</span></div><div class="node store">Scheduling notes<span>Tuesday · v2</span></div></div>
+<div class="note">Each agent reads and writes its own copy.</div>
+</figure>
 <p><strong>Give each agent its own memory</strong> and the scheduler can do its job without seeing why the client took time off. The cost shows up after a reschedule. If intake keeps its own copy of Friday and scheduling moves the appointment to Tuesday, both agents can give confident answers that disagree.</p>
+</div>
+<div>
+<figure class="map">
+<figcaption>02 / Shared memory</figcaption>
+<div class="pair"><div class="node">Intake agent</div><div class="node">Scheduling agent</div></div>
+<svg class="flow" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M47 1V20Q47 27 54 27H146Q153 27 153 20V1 M100 27V59 M44 8l3 -7 3 7 M150 8l3 -7 3 7 M97 52l3 7 3 -7"/></svg>
+<div class="node store">One client history<span>“Prefers Fridays” · inferred</span></div>
+<div class="note">Both agents read and write the same history.</div>
+</figure>
 <p><strong>Give every agent one shared history</strong> and a new agent can pick up where the last one left off. But now a summary that says “prefers Fridays” can influence every future booking. If three agents repeat that summary, I still have exactly one source.</p>
+</div>
+</div>
+</section>
+<section>
+<h2 class="tag">My tattoo shop design</h2>
+<div>
 <p>I’d keep working memory private and share a small, structured record. Intake can propose a date. Only the scheduling service can mark it confirmed. Both agents can use the appointment ID to read the current time from the calendar.</p>
-<figure>
-<figcaption>What crosses the handoff · example</figcaption>
-<code>Intake → Scheduling<br>request_id = R17<br>requested_date = 2027-01-08 (Friday)<br><br>Calendar → Both agents<br>appointment_id = A42<br>scheduled_date = 2027-01-12 (Tuesday)<br>revision = 2</code>
+<figure class="map hybrid">
+<figcaption>03 / Hybrid memory · proposed</figcaption>
+<div class="pair">
+<div class="node">Intake agent<span>Private notes<br>“I took the day off.”</span></div>
+<div class="node">Scheduling agent<span>Private notes<br>Available slots</span></div>
+</div>
+<div class="pair">
+<div class="arrow">1. Propose Friday</div>
+<div class="arrow">2. Move to Tuesday</div>
+</div>
+<div class="node">Scheduling service<span>Validates changes · sole writer</span></div>
+<div class="arrow">Update booking A42</div>
+<div class="node store">Shop calendar<span>Tuesday, Jan 12 · revision 2</span></div>
+<div class="arrow">Return current booking by ID</div>
+<div class="pair"><div class="node">Intake reads<span>Tuesday</span></div><div class="node">Scheduling reads<span>Tuesday</span></div></div>
 </figure>
 <p>That extra calendar lookup costs time on a voice call. I’d pay it when someone asks when to show up. A similarity search could retrieve the Friday conversation perfectly and still give the wrong answer about Tuesday.</p>
 </div>
