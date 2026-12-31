@@ -65,14 +65,33 @@ section.compare{display:block}
 .store span{color:#ffc4c5}
 .flow{width:100%;height:60px;display:block;stroke:var(--accent);fill:none;stroke-width:1.6}
 .map .note{text-align:center;color:var(--muted);font:13px/1.4 var(--mono);margin-top:14px}
-.arrow.up:after{display:none}
-.arrow.up:before{display:block;content:"↑";font:24px/1 Arial}
-.hybrid{margin:24px 0}
-.hybrid .node{padding:12px 6px}
-.arrow{text-align:center;font:13px/1.4 var(--mono);color:var(--accent);padding:6px 0}
-.arrow:after{display:block;content:'↓';font:24px/1 Arial}
-.hybrid .store{background:#1c302c;border-color:#569f8e}
-.hybrid .store span{color:#a0dfcd}
+#artist-demo{margin:26px 0;scroll-margin-top:20px;--mint:#94dfc6}
+#artist-demo figcaption{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+#artist-demo figcaption span{color:var(--muted);font-size:10px}
+.inquiry{display:flex;align-items:center;gap:16px;padding:0 0 18px;font:italic 21px/1.34 Georgia,serif}
+.inquiry svg{flex:none;width:54px;transform:rotate(15deg);color:var(--mint)}
+#artist-demo fieldset{padding:0;margin:0;min-width:0;border:none}
+#artist-demo legend{font-size:14px;margin-bottom:8px;padding:0;color:var(--muted)}
+.artists{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.artists label{cursor:pointer;position:relative}
+.artists input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.artists span{display:grid;place-items:center;min-height:44px;border:1px solid #646464;border-radius:24px;font-weight:600;font-size:16px}
+.artists label:hover span{border-color:var(--accent)}
+.artists input:checked+span{background:var(--accent);color:#201e22;border-color:var(--accent)}
+.artists input:focus-visible+span{outline:2px solid white;outline-offset:2px}
+.hybrid .pair{gap:4%}
+.hybrid .store{background:#1c302c;border-color:#569f8e;color:var(--mint)}
+.hybrid .node{padding:12px 8px}
+.hybrid .node span{font:400 15px/1.36 'Helvetica Neue',Arial,sans-serif;color:#f1f0ed}
+.split{display:block;width:100%;height:32px;fill:none;stroke:#999;stroke-width:1.6}
+.split path{vector-effect:non-scaling-stroke}
+.join{transform:scaleY(-1)}
+.route{color:var(--mint);font:600 13px/1.4 var(--mono);text-align:center}
+.next{color:#fff;font:600 18px/1.25 'Helvetica Neue',Arial,sans-serif;display:block;margin:5px auto 14px}
+.reply{background:#303030;border-radius:3px 15px 15px 15px;padding:14px 16px;font-size:16px;line-height:1.45}
+.reply b{color:var(--mint);font-size:11px}
+#artist-demo .note{font-size:12px}
+@media(max-width:480px){.inquiry{font-size:18px;gap:9px}.inquiry svg{width:34px}.hybrid .node span{font-size:14px}.artists span{font-size:14px}.reply{font-size:15px}}
 @media(max-width:720px){
  .intro,.compare>div{display:block}
  .poster{display:block;max-width:360px;margin:28px auto 0}
@@ -159,22 +178,65 @@ section.compare{display:block}
 <h2 class="tag">What I’d build</h2>
 <div>
 <p>I’d start with one booking workflow. The shop owns its FAQs. Each artist owns their answers and approval rules. My code would establish which artist the client is asking about before looking up artist-specific information. If I don’t know, the assistant can still answer a shop question or ask who they want to work with.</p>
-<figure class="map hybrid">
-<figcaption>03 / Hybrid memory · proposed for Madd Tatterz</figcaption>
-<div class="node">Current conversation<span>Design, placement, size, artist</span></div>
-<div class="arrow">Backend selects the allowed sources</div>
-<div class="pair">
-<div class="node store">Shop FAQ<span>Shared across artists</span></div>
-<div class="node store">Selected artist<span>FAQ and booking rules</span></div>
+<figure class="map hybrid" id="artist-demo">
+<figcaption>03 / Hybrid memory <span>Interactive example</span></figcaption>
+<div class="inquiry">
+<svg viewBox="0 0 60 94" fill="currentColor" aria-hidden="true">
+<path d="M22 92Q33 48 31 12" fill="none" stroke="currentColor" stroke-width="2"/>
+<path d="M31 20Q22 14 32 0Q39 13 31 20M32 31Q33 16 50 11Q46 27 32 31M31 37Q15 32 13 15Q29 21 31 37M31 45Q38 28 56 27Q48 43 31 45M30 53Q8 47 4 29Q23 35 30 53M29 60Q40 43 59 44Q48 60 29 60M27 69Q8 66 1 47Q22 52 27 69M26 76Q38 60 56 63Q42 78 26 76"/>
+</svg>
+<p>“Can I book a two-inch black fern on my forearm this Saturday? Does the deposit go toward the tattoo?”</p>
 </div>
-<div class="arrow">Relevant answers and required steps</div>
-<div class="node">Booking assistant<span>Answer questions and collect missing details</span></div>
-<div class="arrow">Booking service checks the artist’s rules</div>
-<div class="pair">
-<div class="node">Approval needed<span>Artist reviews and requests a deposit</span></div>
-<div class="node">Ready to book<span>Check availability and verify the booking</span></div>
+<fieldset>
+<legend>Switch artists to compare their replies</legend>
+<div class="artists">
+<label><input type="radio" name="artist" value="mara" checked><span>Mara</span></label>
+<label><input type="radio" name="artist" value="leo"><span>Leo</span></label>
+<label><input type="radio" name="artist" value="jules"><span>Jules</span></label>
 </div>
+</fieldset>
+<svg class="split" aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none"><path id="branch" d="M16 0V15H76V32M24 15V32"/></svg>
+<div class="pair">
+<div class="node store">Shop FAQ<span>Deposits count toward the final price.</span></div>
+<div class="node store" id="policy">Mara’s rule<span>Black botanical pieces up to 3 inches can book directly.</span></div>
+</div>
+<svg class="split join" aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none"><path d="M50 0V15M24 32V15H76V32"/></svg>
+<div aria-live="polite" aria-atomic="true" id="result">
+<div class="route">2 inches ≤ 3 inches<strong class="next">Check Saturday availability</strong></div>
+<div class="reply"><b>Assistant · Mara</b><span>Yes, the deposit counts toward the final price. Mara has openings Saturday at 11 am and 2 pm. Which time works for you?</span></div>
+</div>
+<div class="note">Fictional artists, policies and availability. No booking is made.</div>
 </figure>
+<script>
+{
+ const demo = document.querySelector('#artist-demo');
+ const policy = demo.querySelector('#policy');
+ const result = demo.querySelector('#result');
+ const branch = demo.querySelector('#branch');
+ const examples = {
+   mara: ['Mara','Black botanical pieces up to 3 inches can book directly.','2 inches ≤ 3 inches','Check Saturday availability','Mara has openings Saturday at 11 am and 2 pm. Which time works for you?'],
+   leo: ['Leo','Ask for a reference photo before checking dates.','Reference photo missing','Ask for one more detail','Could you send a photo or sketch of the fern you have in mind? Leo needs a reference before we look at Saturday times.'],
+   jules: ['Jules','Review every custom design before taking a deposit.','Design approval required','Send the request to Jules','I’ll send Jules the details for your two-inch fern and ask about Saturday. If Jules approves the design, you’ll get a deposit request.']
+ };
+ function update(){
+   const choice = demo.querySelector('input:checked');
+   const [name,rule,reason,action,reply] = examples[choice.value];
+   const x = [16,50,84][Array.from(demo.querySelectorAll('input')).indexOf(choice)];
+   branch.setAttribute('d', 'M'+x+' 0V15H24V32M'+x+' 15H76V32');
+   policy.firstChild.nodeValue = name+'’s rule';
+   policy.querySelector('span').textContent = rule;
+   result.querySelector('.route').firstChild.nodeValue = reason;
+   result.querySelector('.next').textContent = action;
+   result.querySelector('b').textContent = 'Assistant · '+name;
+   result.querySelector('.reply span').textContent = 'Yes, the deposit counts toward the final price. '+reply;
+   if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+     for (const el of [policy,result]) el.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
+   }
+ }
+ demo.addEventListener('change',update);
+ window.addEventListener('pageshow',update);
+}
+</script>
 <p>I want the assistant to handle the stretch between the client sending a message and the artist having time to look at it. If the only thing missing is size, ask for size. If the design needs a human eye, hand the artist a complete request so they can approve it and ask for a deposit. If the artist allows direct booking and everything checks out, book it.</p>
 <p>That way a client can make progress while the artist is in the middle of a piece. The artist gets interrupted for the part that actually needs their judgment.</p>
 </div>
