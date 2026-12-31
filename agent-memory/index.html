@@ -99,6 +99,23 @@ section.compare{display:block}
  .node{font-size:14px}
  .node span,.arrow,.map .note{font-size:12px}
 }
+#ask label{display:block;font-size:16px;font-weight:600}
+#ask textarea{box-sizing:border-box;width:100%;display:block;margin:8px 0;resize:vertical;padding:12px 14px;background:#292929;color:inherit;border:1px solid #747474;font:16px/1.4 'Helvetica Neue',Arial,sans-serif;border-radius:8px;min-height:110px}
+#ask textarea:focus{outline:2px solid var(--mint);outline-offset:2px}
+#ask p{font-size:14px;color:#ccc;line-height:1.4}
+#ask .buttons{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin:14px 0}
+#ask button{border:none;background:transparent;color:var(--muted);font:600 14px/1.3 'Helvetica Neue',Arial,sans-serif;padding:9px 0;text-transform:none;letter-spacing:0;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+#ask button[type=submit]{background:var(--mint);color:#121212;padding:12px 16px;border-radius:24px;text-decoration:none}
+#ask button:disabled{opacity:.6;cursor:progress}
+#ask #status{color:var(--mint);margin-bottom:14px}
+#ask #status.error{color:var(--accent)}
+#artist-demo [hidden]{display:none}
+#artist-demo .reply{margin-bottom:10px}
+#artist-demo .reply span{overflow-wrap:anywhere}
+#artist-demo legend{color:#eee}
+#artist-demo .route{font-size:14px}
+#artist-demo .inquiry{padding-bottom:10px;font-size:23px}
+#artist-demo .inquiry svg{width:30px}
 </style>
 </head>
 <body>
@@ -185,10 +202,18 @@ section.compare{display:block}
 <path d="M22 92Q33 48 31 12" fill="none" stroke="currentColor" stroke-width="2"/>
 <path d="M31 20Q22 14 32 0Q39 13 31 20M32 31Q33 16 50 11Q46 27 32 31M31 37Q15 32 13 15Q29 21 31 37M31 45Q38 28 56 27Q48 43 31 45M30 53Q8 47 4 29Q23 35 30 53M29 60Q40 43 59 44Q48 60 29 60M27 69Q8 66 1 47Q22 52 27 69M26 76Q38 60 56 63Q42 78 26 76"/>
 </svg>
-<p>“Can I book a two-inch black fern on my forearm this Saturday? Does the deposit go toward the tattoo?”</p>
+<p>One inquiry, three artists</p>
 </div>
+<form id="ask">
+<label for="inquiry">What would you ask the shop?</label>
+<textarea id="inquiry" maxlength="400" rows="4" required aria-describedby="privacy" placeholder="Describe the design, size, placement and preferred day.">Can I book a two-inch black fern on my forearm this Saturday? Does the deposit go toward the tattoo?</textarea>
+<p id="privacy">Use fictional details only. Your text goes to a demo server when you compare replies. No real bookings or messages.</p>
+<div class="buttons"><button type="reset">Reset example</button><button type="submit">Compare replies</button></div>
+<p role="status" id="status">Showing the fern example. Edit it or try your own.</p>
+</form>
+<div id="comparison">
 <fieldset>
-<legend>Switch artists to compare their replies</legend>
+<legend>Pick an artist to trace the decision</legend>
 <div class="artists">
 <label><input type="radio" name="artist" value="mara" checked><span>Mara</span></label>
 <label><input type="radio" name="artist" value="leo"><span>Leo</span></label>
@@ -205,7 +230,8 @@ section.compare{display:block}
 <div class="route">2 inches ≤ 3 inches<strong class="next">Check Saturday availability</strong></div>
 <div class="reply"><b>Assistant · Mara</b><span>Yes, the deposit counts toward the final price. Mara has openings Saturday at 11 am and 2 pm. Which time works for you?</span></div>
 </div>
-<div class="note">Fictional artists, policies and availability. No booking is made.</div>
+<div class="note">Fictional artists and availability. Server-side rules and response templates, no live AI model.</div>
+</div>
 </figure>
 <script>
 {
@@ -213,28 +239,72 @@ section.compare{display:block}
  const policy = demo.querySelector('#policy');
  const result = demo.querySelector('#result');
  const branch = demo.querySelector('#branch');
- const examples = {
-   mara: ['Mara','Black botanical pieces up to 3 inches can book directly.','2 inches ≤ 3 inches','Check Saturday availability','Mara has openings Saturday at 11 am and 2 pm. Which time works for you?'],
-   leo: ['Leo','Ask for a reference photo before checking dates.','Reference photo missing','Ask for one more detail','Could you send a photo or sketch of the fern you have in mind? Leo needs a reference before we look at Saturday times.'],
-   jules: ['Jules','Review every custom design before taking a deposit.','Design approval required','Send the request to Jules','I’ll send Jules the details for your two-inch fern and ask about Saturday. If Jules approves the design, you’ll get a deposit request.']
+ const form = demo.querySelector('#ask');
+ const input = form.querySelector('textarea');
+ const submit = form.querySelector('[type=submit]');
+ const status = form.querySelector('#status');
+ const comparison = demo.querySelector('#comparison');
+ const faq = demo.querySelector('.store span');
+ const initial = {
+   shared:'Deposits count toward the final price.',
+   artistReplies:[
+     {id:'mara',name:'Mara',rule:'Black botanical pieces up to 3 inches can book directly.',reason:'2 inches ≤ 3 inches',action:'Check Saturday availability',reply:'Yes, the deposit counts toward the final price. Mara has openings Saturday at 11 am and 2 pm. Which time works for you?'},
+     {id:'leo',name:'Leo',rule:'Ask for a reference photo before checking dates.',reason:'Reference required',action:'Request a reference',reply:'Yes, the deposit counts toward the final price. Could you send a reference photo before we check Leo’s Saturday availability?'},
+     {id:'jules',name:'Jules',rule:'Review every custom design before taking a deposit.',reason:'Approval required',action:'Artist review',reply:'Yes, the deposit counts toward the final price. Jules would review your fern design before requesting a deposit.'}
+   ]
  };
+ let data=initial, last=input.defaultValue, pending;
  function update(){
    const choice = demo.querySelector('input:checked');
-   const [name,rule,reason,action,reply] = examples[choice.value];
+   const a=data.artistReplies.find(a=>a.id===choice.value);
    const x = [16,50,84][Array.from(demo.querySelectorAll('input')).indexOf(choice)];
    branch.setAttribute('d', 'M'+x+' 0V15H24V32M'+x+' 15H76V32');
-   policy.firstChild.nodeValue = name+'’s rule';
-   policy.querySelector('span').textContent = rule;
-   result.querySelector('.route').firstChild.nodeValue = reason;
-   result.querySelector('.next').textContent = action;
-   result.querySelector('b').textContent = 'Assistant · '+name;
-   result.querySelector('.reply span').textContent = 'Yes, the deposit counts toward the final price. '+reply;
+   faq.textContent=data.shared||'No matching shop FAQ for this request.';
+   policy.firstChild.nodeValue=a.name+'’s rule';
+   policy.querySelector('span').textContent=a.rule;
+   result.querySelector('.route').firstChild.nodeValue=a.reason;
+   result.querySelector('.next').textContent=a.action;
+   result.querySelector('b').textContent='Assistant · '+a.name;
+   result.querySelector('.reply span').textContent=a.reply;
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
      for (const el of [policy,result]) el.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
    }
  }
- demo.addEventListener('change',update);
- window.addEventListener('pageshow',update);
+ function refresh(){
+   comparison.hidden=input.value.trim()!==last;
+   status.classList.remove('error');
+   status.textContent=comparison.hidden?'Compare to see all three decisions.':data===initial?'Showing the fern example. Edit it or try your own.':'Server results · '+(data.details.join(' · ')||'No design details detected');
+   if(!comparison.hidden)update();
+ }
+ function cancel(){
+   pending?.abort();pending=null;submit.disabled=false;submit.textContent='Compare replies';
+ }
+ input.addEventListener('input',()=>{cancel();refresh()});
+ form.addEventListener('reset',()=>{cancel();demo.querySelector("input[value=mara]").checked=true;data=initial;last=input.defaultValue;setTimeout(refresh,0)});
+ form.addEventListener('submit',async e=>{
+   e.preventDefault();
+   const inquiry=input.value.trim();
+   if(!inquiry){status.textContent='Enter a sample inquiry first.';input.focus();return}
+   cancel();
+   const request=pending=new AbortController();
+   const timer=setTimeout(()=>request.abort(),12000);
+   submit.disabled=true;submit.textContent='Comparing…';
+   comparison.hidden=true;status.textContent='Checking three artist policies…';
+   try{
+     const response=await fetch('https://artist-booking-demo.patientpiano4.chatgpt.site/api/compare',{
+       method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({inquiry}),signal:request.signal});
+     if(!response.ok)throw Error();
+     const answer=await response.json();
+     if(pending!==request)return;
+     if(!Array.isArray(answer.details)||!initial.artistReplies.every(x=>answer.artistReplies?.some(y=>y.id===x.id&&y.reply)))throw Error();
+     data=answer;last=inquiry;refresh();
+   }catch{
+     if(pending===request){status.classList.add('error');status.textContent='The server couldn’t answer. Try again or reset to the saved example.'}
+   }finally{clearTimeout(timer);if(pending===request)cancel()}
+ });
+ demo.querySelector('fieldset').addEventListener('change',update);
+ window.addEventListener('pageshow',refresh);
 }
 </script>
 <p>I want the assistant to handle the stretch between the client sending a message and the artist having time to look at it. If the only thing missing is size, ask for size. If the design needs a human eye, hand the artist a complete request so they can approve it and ask for a deposit. If the artist allows direct booking and everything checks out, book it.</p>
