@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Who gets to remember “Friday works”? · Ethan Ortega</title>
-<meta name="description" content="Should AI agents share memory? A tattoo booking example explores private context, shared decisions and how to test for stale information.">
+<title>What should a booking agent remember? · Ethan Ortega</title>
+<meta name="description" content="A dealership in Arizona, eight tattoo artists and a question from Second Brain Lab about which memories AI agents should share.">
 <style>
 :root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
 *{box-sizing:border-box}
@@ -65,6 +65,8 @@ section.compare{display:block}
 .store span{color:#ffc4c5}
 .flow{width:100%;height:60px;display:block;stroke:var(--accent);fill:none;stroke-width:1.6}
 .map .note{text-align:center;color:var(--muted);font:13px/1.4 var(--mono);margin-top:14px}
+.arrow.up:after{display:none}
+.arrow.up:before{display:block;content:"↑";font:24px/1 Arial}
 .hybrid{margin:24px 0}
 .hybrid .node{padding:12px 6px}
 .arrow{text-align:center;font:13px/1.4 var(--mono);color:var(--accent);padding:6px 0}
@@ -87,33 +89,41 @@ section.compare{display:block}
 <div class="intro">
 <div>
 <div class="tag">Field notes &nbsp; / &nbsp; San Francisco &nbsp; / &nbsp; 30 Dec 2026</div>
-<h1>Who gets to remember <em>“Friday works”?</em></h1>
-<p>At <a href="https://luma.com/xvwjvovv">Second Brain Lab’s workshop on long-term memory</a>, I met people building AI tools for healthcare, finance and law. I left thinking about a tattoo appointment.</p>
+<h1>What should a booking agent <em>remember?</em></h1>
+<p>At PAM, our voice agent sent the right customer ID with a booking. When I pulled up the appointment, it belonged to a temporary profile.</p>
 </div>
 <a class="poster" href="https://luma.com/xvwjvovv"><img src="beyond-chatbots.jpg" width="800" height="800" alt="Beyond Chatbots: Building AI Agents with Long-Term Memory, a Second Brain Lab workshop featuring Henry Kendall"><span>Event artwork · Second Brain Lab ↗</span></a>
 </div>
 <section>
-<h2 class="tag">The discussion</h2>
+<h2 class="tag">The Arizona dealer</h2>
 <div>
-<p>Someone in the room asked how you decide which feedback is worth teaching the model itself. Later, another question came up. If several agents work together, should they share one memory of past decisions, or should each keep its own?</p>
-<p>I kept coming back to a small detail in the booking assistant I’m building for a tattoo shop. Imagine a client sends this message.</p>
-<blockquote>“Friday works. I took the day off.”</blockquote>
-<p>A chatbot that remembers the first sentence might suggest Fridays again next time. The second sentence is a pretty good reason to ask first.</p>
+<p>A dealership was ready to leave PAM over duplicate customer records. The part I couldn’t get past was that their receptionists could book the same people just fine.</p>
+<p>I was the integrations guy. I pulled our logs, went through the vendor’s API docs and checked the fields we sent. Everything lined up. Then I looked up the appointment we’d just made. There was the temporary ID.</p>
+<p>I brought examples to the vendor and eventually <a href="../dealer-retention/">flew to Arizona</a> to sit down with the dealer. I could explain exactly what our software had sent. That didn’t help the receptionist decide which profile to open. We worked through ways to catch the problem while the vendor investigated. The dealer stayed.</p>
 </div>
 </section>
 <section>
-<h2 class="tag">Four kinds of memory</h2>
+<h2 class="tag">A question in San Francisco</h2>
 <div>
-<p>Before deciding who gets access, I’d ask what we’re trying to remember. Here’s how I’d apply the <a href="https://docs.langchain.com/oss/python/concepts/memory">memory types described in LangChain’s guide</a> to that one message.</p>
+<p>At <a href="https://luma.com/xvwjvovv">Second Brain Lab’s workshop</a>, I met people building AI tools for healthcare, finance and law. Here’s the question I’ve been turning over since, in my own words.</p>
+<blockquote>Should agents share a memory of past decisions, or should each keep its own?</blockquote>
+<p>Say we’d saved a perfect summary of that PAM call. Every agent would know which customer we meant to book. How would any of them know which profile the appointment actually landed on?</p>
+</div>
+</section>
+<section>
+<h2 class="tag">Eight artists, one inbox</h2>
+<div>
+<p>I’m working on a booking assistant for Madd Tatterz now. I’d already written routing tests for walk-ins when I went back and checked my sample. Three of the first 11 conversations mentioned walk-ins. By the time I got to 65, the total was six. And all 65 came from one account. The shop has eight artists. If someone messages their artist directly on Instagram, I might never see that conversation.</p>
+<p>That changes what I’m willing to let an agent learn. Here’s how I’d split up <a href="https://docs.langchain.com/oss/python/concepts/memory">four kinds of memory</a> at the shop.</p>
 <dl>
-<dt>Working memory · What’s happening now?</dt>
-<dd>The intake agent needs the last few messages to resolve which Friday the client means. I’d keep the proposed date and any unanswered questions in the current session.</dd>
-<dt>Episodic memory · What happened?</dt>
-<dd>The client accepted a particular Friday because they took time off. If the shop needs a record of that exchange, I’d attach it to this request with a timestamp and a link to the original message.</dd>
-<dt>Semantic memory · What do we know about the client?</dt>
-<dd>“I usually have Fridays off” could justify saving a scheduling preference. “I took the day off” gives me one observation. I’d leave the preference field empty.</dd>
-<dt>Procedural memory · How do we handle a booking?</dt>
-<dd>Only confirm a slot after the calendar returns a booking ID. I’d enforce that rule in the booking code so it still holds if the model skips a step.</dd>
+<dt>Working memory</dt>
+<dd>Keep the design, placement and unanswered questions together while the client and artist are figuring out this piece.</dd>
+<dt>Episodic memory</dt>
+<dd>Keep a history of what happened to the booking, including which appointment a reschedule replaced.</dd>
+<dt>Semantic memory</dt>
+<dd>If an artist tells me they handle their own inquiries, I can save that fact under their name. I can’t infer the other seven artists’ preferences from one inbox.</dd>
+<dt>Procedural memory</dt>
+<dd>When a client asks for a quote, should the assistant ask about size or hand it to the artist? I wrote a rule to ask about size, then wrote a test that expected the assistant to ask about size. Of course it passed. <a href="../build-log/#entry-05">I still need the artist’s answer.</a></dd>
 </dl>
 </div>
 </section>
@@ -125,52 +135,53 @@ section.compare{display:block}
 <figcaption>01 / Private memory</figcaption>
 <div class="pair"><div class="node">Intake agent</div><div class="node">Scheduling agent</div></div>
 <svg class="flow" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M47 1V59 M44 8l3 -7 3 7 M44 52l3 7 3 -7"/><path d="M153 1V59 M150 8l3 -7 3 7 M150 52l3 7 3 -7"/></svg>
-<div class="pair"><div class="node store">Intake notes<span>Friday · v1</span></div><div class="node store">Scheduling notes<span>Tuesday · v2</span></div></div>
+<div class="pair"><div class="node store">Intake notes<span>Confirmed</span></div><div class="node store">Scheduling notes<span>Cancelled</span></div></div>
 <div class="note">Each agent reads and writes its own copy.</div>
 </figure>
-<p><strong>Give each agent its own memory</strong> and the scheduler can do its job without seeing why the client took time off. The cost shows up after a reschedule. If intake keeps its own copy of Friday and scheduling moves the appointment to Tuesday, both agents can give confident answers that disagree.</p>
+<p>Private notes let the artist keep a design conversation out of the scheduler’s inbox. But if intake remembers the original confirmation and scheduling gets the cancellation, which answer does the client get?</p>
 </div>
 <div>
 <figure class="map">
 <figcaption>02 / Shared memory</figcaption>
 <div class="pair"><div class="node">Intake agent</div><div class="node">Scheduling agent</div></div>
 <svg class="flow" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M47 1V20Q47 27 54 27H146Q153 27 153 20V1 M100 27V59 M44 8l3 -7 3 7 M150 8l3 -7 3 7 M97 52l3 7 3 -7"/></svg>
-<div class="node store">One client history<span>“Prefers Fridays” · inferred</span></div>
+<div class="node store">One client history<span>Confirmed → Cancelled</span></div>
 <div class="note">Both agents read and write the same history.</div>
 </figure>
-<p><strong>Give every agent one shared history</strong> and a new agent can pick up where the last one left off. But now a summary that says “prefers Fridays” can influence every future booking. If three agents repeat that summary, I still have exactly one source.</p>
+<p>A shared history lets both agents see the cancellation. Now suppose the calendar retries the old confirmation. If I treat the last message to arrive as the latest decision, both agents will tell the client to come in.</p>
 </div>
 </div>
 </section>
 <section>
-<h2 class="tag">My tattoo shop design</h2>
+<h2 class="tag">My experiment</h2>
 <div>
-<p>I’d keep working memory private and share a small, structured record. Intake can propose a date. Only the scheduling service can mark it confirmed. Both agents can use the appointment ID to read the current time from the calendar.</p>
+<p>I built a small TypeScript receiver backed by SQLite. I gave it a fictional booking request, a confirmation, a reschedule and a cancellation. Then I replayed the confirmation.</p>
+<p>Five deliveries. Four distinct events. How many appointments should still be on the books?</p>
+<p>I ran the four events in <a href="../build-log/#entry-06">all 24 possible orders</a>. Even when the cancellation came in first, I ended up with zero active appointments. The receiver follows the old booking ID through the reschedule. It doesn’t store the client’s name, email or notes.</p>
+<p>That’s the part I’ve tested locally. Here’s how I’d let two agents use it.</p>
 <figure class="map hybrid">
 <figcaption>03 / Hybrid memory · proposed</figcaption>
 <div class="pair">
-<div class="node">Intake agent<span>Private notes<br>“I took the day off.”</span></div>
-<div class="node">Scheduling agent<span>Private notes<br>Available slots</span></div>
+<div class="node">Intake agent<span>Private context<br>Design and placement</span></div>
+<div class="node">Scheduling agent<span>Private context<br>Proposed times</span></div>
 </div>
-<div class="pair">
-<div class="arrow">1. Propose Friday</div>
-<div class="arrow">2. Move to Tuesday</div>
-</div>
-<div class="node">Scheduling service<span>Validates changes · sole writer</span></div>
-<div class="arrow">Update booking A42</div>
-<div class="node store">Shop calendar<span>Tuesday, Jan 12 · revision 2</span></div>
-<div class="arrow">Return current booking by ID</div>
-<div class="pair"><div class="node">Intake reads<span>Tuesday</span></div><div class="node">Scheduling reads<span>Tuesday</span></div></div>
+<div class="arrow">Both look up the booking by ID</div>
+<div class="node store">Shared booking status<span>Cancelled · 0 active appointments</span></div>
+<div class="arrow up">Apply each distinct event once</div>
+<div class="node">TypeScript receiver<span>Links the old and new booking IDs</span></div>
+<div class="arrow up">Calendar events and retries</div>
+<div class="node">Shop calendar<span>Controls the artist’s availability</span></div>
 </figure>
-<p>That extra calendar lookup costs time on a voice call. I’d pay it when someone asks when to show up. A similarity search could retrieve the Friday conversation perfectly and still give the wrong answer about Tuesday.</p>
+<p>I’d give both agents read access to the same booking status. Only the receiver would update that record. Before offering the hour to somebody else, I’d check the artist’s calendar.</p>
 </div>
 </section>
 <section>
-<h2 class="tag">The test I’d run</h2>
+<h2 class="tag">What I still don’t know</h2>
 <div>
-<p>Book Friday, move it to Tuesday, then replay the original Friday confirmation out of order. I’d have the scheduling service ignore revision 1 once it’s seen revision 2. If the provider doesn’t supply revisions, I’d use the notification as a reason to fetch the current booking again.</p>
-<p>Then I’d open a fresh chat with a different agent and ask, “When am I coming in?” It should say Tuesday. Six months later, when the client comes back for another piece, it should ask what day works.</p>
-<p>I’d score those answers separately. An agent can get the appointment right and still invent a habit.</p>
+<p>At one point I had 45 passing tests and couldn’t tell you whether two people could book the same artist for the same hour.</p>
+<p>I tried the part I could test locally. I sent the same confirmation through two database connections and got one event. Then I kept the artist and hour the same, changed the booking ID and <a href="../build-log/#entry-07">got two</a>.</p>
+<p>That result makes sense. By the time my code hears about a booking, the calendar has already decided who gets the hour. I still need to test what the calendar does when two clients ask at once.</p>
+<p>The dealer in Arizona had a pretty good test for my integration. Could their receptionist pull up the right customer when they walked in? I want an equally simple test at Madd Tatterz. If two people hit Book at the same time, how many of them are going to show up for that hour?</p>
 </div>
 </section>
 </article>
