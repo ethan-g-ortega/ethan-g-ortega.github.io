@@ -207,7 +207,7 @@ section.compare{display:block}
 <form id="ask">
 <label for="inquiry">What would you ask the shop?</label>
 <textarea id="inquiry" maxlength="400" rows="4" required aria-describedby="privacy" placeholder="Describe the design, size, placement and preferred day.">Can I book a two-inch black fern on my forearm this Saturday? Does the deposit go toward the tattoo?</textarea>
-<p id="privacy">Use fictional details only. Your text goes to a demo server when you compare replies. No real bookings or messages.</p>
+<p id="privacy">Use fictional details only. Comparing sends your inquiry to the demo server and may send it to OpenAI for wording. No real bookings or messages.</p>
 <div class="buttons"><button type="reset">Reset example</button><button type="submit">Compare replies</button></div>
 <p role="status" id="status">Showing the fern example. Edit it or try your own.</p>
 </form>
@@ -228,9 +228,9 @@ section.compare{display:block}
 <svg class="split join" aria-hidden="true" viewBox="0 0 100 32" preserveAspectRatio="none"><path d="M50 0V15M24 32V15H76V32"/></svg>
 <div aria-live="polite" aria-atomic="true" id="result">
 <div class="route">2 inches ≤ 3 inches<strong class="next">Check Saturday availability</strong></div>
-<div class="reply"><b>Assistant · Mara</b><span>Yes, the deposit counts toward the final price. Mara has openings Saturday at 11 am and 2 pm. Which time works for you?</span></div>
+<div class="reply"><b>Mara · Saved example</b><span>Yes, the deposit counts toward the final price. Mara has openings Saturday at 11 am and 2 pm. Which time works for you?</span></div>
 </div>
-<div class="note">Fictional artists and availability. Server-side rules and response templates, no live AI model.</div>
+<div class="note">Fictional artists and availability. Code applies the booking rules. Each reply shows whether AI helped write it.</div>
 </div>
 </figure>
 <script>
@@ -264,7 +264,7 @@ section.compare{display:block}
    policy.querySelector('span').textContent=a.rule;
    result.querySelector('.route').firstChild.nodeValue=a.reason;
    result.querySelector('.next').textContent=a.action;
-   result.querySelector('b').textContent='Assistant · '+a.name;
+   result.querySelector('b').textContent=a.name+' · '+(data===initial?'Saved example':a.source==='openai'?'AI-assisted reply':'Rule-based reply');
    result.querySelector('.reply span').textContent=a.reply;
    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
      for (const el of [policy,result]) el.animate([{opacity:.5,transform:'translateY(4px)'},{opacity:1,transform:'none'}],{duration:220,easing:'ease-out'});
@@ -287,9 +287,9 @@ section.compare{display:block}
    if(!inquiry){status.textContent='Enter a sample inquiry first.';input.focus();return}
    cancel();
    const request=pending=new AbortController();
-   const timer=setTimeout(()=>request.abort(),12000);
+   const timer=setTimeout(()=>request.abort(),16000);
    submit.disabled=true;submit.textContent='Comparing…';
-   comparison.hidden=true;status.textContent='Checking three artist policies…';
+   comparison.hidden=true;status.textContent='Checking policies and drafting three replies…';
    try{
      const response=await fetch('https://artist-booking-demo.patientpiano4.chatgpt.site/api/compare',{
        method:'POST',credentials:'omit',referrerPolicy:'no-referrer',headers:{'Content-Type':'application/json'},
