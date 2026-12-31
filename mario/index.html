@@ -4,8 +4,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Why did Mario jump? · Ethan Ortega</title>
 <meta name="description" content="A UC Riverside research project on explaining reinforcement learning with YOLOv8, graph attention and Llama 2. Explore both paths from a frame to an explanation.">
-<link rel="stylesheet" href="study.css?v=2">
-<link rel="stylesheet" href="gameplay.css">
+<link rel="stylesheet" href="study.css?v=4">
+<link rel="stylesheet" href="gameplay.css?v=4">
 <header><strong>Ethan Ortega</strong><a href="../#presentations">← Presentations</a></header>
 <main>
 <div class="intro">
@@ -14,37 +14,33 @@
 <p>Our language model had a pretty good answer. The hard part was figuring out whether Mario would agree.</p>
 <div class="credits">Ethan Ortega &amp; Will Snyder &nbsp;·&nbsp; <a href="../media/mario-research.pdf">Presentation slides ↗</a></div>
 </div>
-<section id="encounter" aria-label="Tracked gameplay">
-<div class="bar"><b>World 1-1 &nbsp; / &nbsp; Two Goombas</b><span>Slow motion · ½ speed</span></div>
+<section id="encounter" aria-label="Interactive architecture replay">
+<div class="bar"><b>World 1-1 &nbsp; / &nbsp; From frame to explanation</b><select aria-label="Playback speed"><option value=".25">¼ speed</option><option selected value=".5">½ speed</option><option value="1">Full speed</option></select></div>
+<div class="gameplay">
+<div class="flow">
+<div class="input">
+<div class="head"><button id="frame">Frame</button><span>→</span><button id="yolo">YOLOv8</button><label><input type="checkbox" checked id="boxes"> Boxes</label></div>
+<div class="footage"><video muted playsinline loop preload="auto" poster="preview.jpg" aria-label="Mario jumps on two Goombas in World 1-1"></video><canvas aria-hidden="true"></canvas></div>
+</div>
+<div class="relations">
+<div class="head"><button id="graph">Scene graph</button><span class="nearest"></span></div>
+<div class="plot"><canvas aria-label="Scene graph of Mario, two Goombas and a pipe"></canvas></div>
+</div>
+<div class="path policy"><button id="ppo">PPO policy</button><span id="action"></span></div>
+<div class="path reasoning">
+<div><button id="gat">GAT</button><span id="reward"></span></div>
+<div><button id="tokens">Graph tokenizer</button><span id="context"></span></div>
+</div>
+<div class="response">
+<div class="head"><button id="llama">Llama 2</button><a href="../media/mario-research.pdf#page=10">Slide 10 ↗</a></div>
+<p><span class="lit">“Mario is currently facing a group of goombas…”</span><span>“…he’s been paying a lot of attention to them.”</span><span>“…it’s likely that he’s going to try to jump on top of them to defeat them.”</span><span>“The graph predicts a positive reward for this action…”</span></p>
+</div>
+</div>
+<div class="playback"><button type="button">▶ Play</button><input aria-label="Gameplay position" type="range" min="0" max="1" value="0" step="0.001"><output>0.00 s</output></div>
+<div id="stage-info" class="inspect" aria-live="polite"><b>Explore the architecture</b><p>Select any underlined stage to pause and inspect it. Scrub the timeline to follow the same moment across both branches.</p></div>
+<small>This <a href="https://www.youtube.com/watch?v=zLaF9fOqDaQ">separate playthrough ↗</a> illustrates our architecture. I reconstructed the tracks and action labels. The bright edge connects Mario to the nearest tracked object. The reward prediction and Llama 2 excerpts are from slide 10. The demo replays them without running the models.</small>
+</div>
 </section>
-<details id="original"><summary>Explore the original seven-stage architecture</summary>
-<section class="lab" aria-label="Interactive architecture">
-<div class="bar"><b>From pixels to an explanation</b>
-<div class="controls"><button id="prev" aria-label="Previous stage">←</button><button id="play">▶ Play</button><button id="next" aria-label="Next stage">→</button></div></div>
-<div id="progress" aria-hidden="true"></div>
-<div class="inspector">
-<figure id="visual">
-<div class="screen">
-<img src="result.jpg" width="804" height="564" alt="Mario is airborne next to a Goomba between two pipes.">
-<svg viewBox="0 0 804 564" aria-hidden="true" id="overlay"></svg>
-</div>
-<figcaption>Slide 10 · Reconstructed overlays</figcaption>
-</figure>
-<div class="readout" ><div class="tag" id="step"></div><h2 id="name" aria-live="polite"></h2><p id="detail"></p><div id="output"></div></div>
-</div>
-<div class="map">
-<svg id="wires" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#989694"/></marker></defs></svg>
-<button id="frame">Frame</button>
-<button id="yolo">YOLOv8</button>
-<button id="graph">Scene graph</button>
-<button id="gat">GAT</button>
-<button id="tokens">Graph tokenizer</button>
-<button id="ppo">PPO policy</button>
-<button id="llama">Llama 2</button>
-</div>
-<small>Pick a node or play the sequence. The frame and Llama 2 excerpt come from our presentation. I reconstructed the boxes, graph and intermediate signals to illustrate the architecture. This replay runs entirely in your browser.</small>
-</section>
-</details>
 <article>
 <section><div class="tag">01 / The question</div><div>
 <h2>It started with a car in the wrong lane.</h2>
@@ -74,16 +70,5 @@
 </article>
 </main>
 <footer><a href="../#presentations">← Back to presentations</a><a href="../media/mario-research.pdf">All 14 slides ↗</a></footer>
-<script type="module">
-import {mountGameplay} from './gameplay.js';
-import tracks from './tracks.js';
-const clip=mountGameplay(document.querySelector('#encounter'),{src:'encounter.mp4',tracks,credit:'Reconstructed tracks from a separate recording. A and B mark the Goombas. Edges show proximity, not learned attention.'});
-const info=document.querySelector('.gameplay small');
-const source=document.createElement('a');
-source.href='https://www.youtube.com/watch?v=zLaF9fOqDaQ';
-source.textContent='Source video ↗';
-info.append(' ',source);
-document.querySelector('#original').addEventListener('toggle',e=>{if(e.target.open)clip.pause()});
-</script>
-<script src="trace.js?v=3"></script>
+<script type="module" src="gameplay.js?v=4"></script>
 </html>

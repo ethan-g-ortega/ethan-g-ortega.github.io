@@ -16,26 +16,6 @@ h1{margin:16px 0 20px}
 .credits,small,.bar span{color:var(--muted);font-size:14px}
 .credits,small{display:block;margin-top:15px}
 .tag,figcaption,.bar b{font:600 12px/1.5 var(--mono);letter-spacing:.055em;text-transform:uppercase}
-.lab{background:#191919;padding:clamp(16px,3vw,32px);border-radius:10px;margin-bottom:50px}
-.map{display:grid;grid-template-columns:repeat(5,1fr);gap:22px clamp(18px,3.4vw,46px);position:relative;margin:26px 0 30px}
-#wires{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#wires line{stroke:#989694;stroke-width:1.6;marker-end:url(#tip)}
-#wires .active{stroke:var(--accent);stroke-width:2.5}
-button{font:600 14px/1.25 'Helvetica Neue',Arial,sans-serif;background:#292929;border:1px solid #656565;border-radius:6px;color:inherit;cursor:pointer;padding:10px 6px;position:relative}
-.map button{min-height:56px}
-button:hover{border-color:var(--accent)}
-button[aria-pressed=true],#play{background:var(--accent);border-color:var(--accent);color:#201718}
-#frame{grid-area:2/1}#yolo{grid-area:1/2}#graph{grid-area:1/3}#gat{grid-area:1/4}#tokens{grid-area:2/4}#ppo{grid-area:3/4}#llama{grid-area:2/5}
-.inspector{display:grid;grid-template-columns:51% 1fr;gap:clamp(20px,4vw,46px);align-items:center;padding:24px 0 0}
-figure{background:#252525;border-radius:6px;overflow:hidden;text-align:center}
-figcaption{font-size:11px;padding:10px;color:var(--muted)}
-.readout{font-size:16px;min-height:300px;display:flex;flex-direction:column}
-.readout h2{font:bold 26px/1.14 'Helvetica Neue',Arial,sans-serif;letter-spacing:-.035em;margin:10px 0}
-.readout p{color:#d4d2ce}
-#output{font:13px/1.55 var(--mono);margin:14px 0 20px;color:var(--accent)}
-.controls{justify-content:start;gap:6px}
-.controls button{padding:10px 13px;min-height:44px}
-button:disabled{opacity:.4;cursor:default}
 article section{display:grid;grid-template-columns:24% 1fr;gap:3%;border-top:1px solid var(--line);padding:46px 0}
 article section>div+div{max-width:650px}
 h2{font-size:clamp(33px,4vw,46px);margin-bottom:22px}
@@ -43,46 +23,6 @@ p+p,small+p{margin-top:18px}
 blockquote{font:italic 25px/1.4 Georgia,serif;border-left:3px solid var(--accent);padding-left:18px}
 footer{border-top:1px solid var(--line);padding-bottom:60px}
 @media(max-width:760px){
-.map{grid-template-columns:repeat(3,1fr);gap:24px 14px}
-#frame{grid-area:1/2}#yolo{grid-area:2/1}#graph{grid-area:3/1}#gat{grid-area:4/1}#tokens{grid-area:4/2}#ppo{grid-area:4/3}#llama{grid-area:5/2}
-.map button{min-height:45px;font-size:13px;padding:5px 1px}
-article section,.inspector{grid-template-columns:1fr;gap:18px}
-.readout{min-height:0}
-.bar span{display:none}
+article section{grid-template-columns:1fr;gap:18px}
+header,footer{font-size:14px}
 }
-#play{min-width:105px}
-#progress{height:3px;background:#464646;margin-top:16px}
-#progress:after{content:"";display:block;height:100%;width:var(--fill);background:var(--accent)}
-.screen{position:relative;isolation:isolate}
-.screen img{display:block;width:100%;height:auto}
-#overlay{position:absolute;inset:0;width:100%;height:100%;font:bold 29px var(--mono);text-anchor:middle;fill:#191919}
-#overlay .detect{filter:drop-shadow(0 2px 3px #0009)}
-.guide{stroke:#fff;stroke-width:3;stroke-dasharray:7 6;opacity:.85}
-.edge{stroke:#202030;stroke-width:6;fill:none}
-.edge.hot{stroke:#ff9696;stroke-width:13;filter:drop-shadow(0 0 6px #46142f)}
-#output.quote{font:italic 19px/1.38 Georgia,serif;color:#ffe2d9;border-left:2px solid var(--accent);padding-left:14px;margin-bottom:0}
-@media(max-width:900px){.inspector{grid-template-columns:1fr 1fr;gap:18px}.readout{font-size:15px}#output.quote{font-size:17px}}
-@media(max-width:760px){
-.inspector{grid-template-columns:1fr}
-.bar{justify-content:center}.bar b{width:100%;text-align:center}
-.controls{width:100%}#play{flex:1}
-.readout{min-height:215px}.readout h2{font-size:23px}
-}
-@media(prefers-reduced-motion:no-preference){
-.scan{animation:sweep 1.4s linear both}
-.detect,.merge{animation:appear .35s var(--delay) both}
-.lift{animation:rise .73s var(--delay) cubic-bezier(.18,.75,.26,1) both}
-.edge.build{stroke-dasharray:1;animation:connect .48s var(--delay) both}
-.arc{stroke-dasharray:1;animation:connect 1s both}
-.pop,.join{animation:appear .35s .9s both}
-.edge.hot{animation:pulse .8s ease-in-out 3 alternate}
-#wires .active{stroke-dasharray:7 5;animation:flow .7s linear 6}
-.paused #overlay *,.paused #wires .active{animation-play-state:paused}
-@keyframes sweep{0%{transform:translateY(0)}95%{opacity:1}100%{transform:translateY(564px);opacity:0}}
-@keyframes appear{from{opacity:0;transform:translateY(10px)}}
-@keyframes rise{from{opacity:0;transform:translate(var(--dx),var(--dy))}}
-@keyframes connect{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-@keyframes pulse{from{stroke-width:6}to{stroke-width:16}}
-@keyframes flow{to{stroke-dashoffset:-24}}
-}
-@media(prefers-reduced-motion:reduce){.scan{display:none}}

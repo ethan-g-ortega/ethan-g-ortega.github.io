@@ -14,27 +14,45 @@ export function sample(samples,t) {
   return b.slice(1).map((v,i)=>a[i+1]+k*(v-a[i+1]));
 }
 
-export function mountGameplay(host,{src,tracks,credit}) {
-  const player=document.createElement('div');
-  player.className='gameplay';
-  player.innerHTML=`<div class="live-grid">
-    <div class="footage"><video muted playsinline preload="auto" poster="preview.jpg" aria-label="Mario jumps on two Goombas in World 1-1"></video>
-    <canvas aria-hidden="true"></canvas></div>
-    <div class="relations"><strong>Scene graph</strong>
-    <canvas aria-label="Positions of visible objects connected to the player"></canvas>
-    <div class="nearest"></div></div></div>
-    <div class="playback"><button type="button">▶ Play</button>
-    <input aria-label="Gameplay position" type="range" min="0" max="1" value="0" step="0.001">
-    <output>0.00 s</output></div><small></small>`;
-  host.append(player);
+import tracks from './tracks.js';
+function mountGameplay(host){
+  const player=host.querySelector('.gameplay');
+  const src='encounter.mp4';
+  const byId=id=>document.getElementById(id);
+  const clauses=player.querySelectorAll('.response p span');
+  const boxes=byId('boxes');
   const video=player.querySelector('video'), [overlay,graph]=player.querySelectorAll('canvas');
-  const seek=player.querySelector('input'),button=player.querySelector('button');
+  const seek=player.querySelector('input'),button=player.querySelector('.playback button');
   const note=player.querySelector('small');
-  note.textContent=credit+' The bright edge marks the nearest object.';
   video.muted=true;
   video.src=src;
   video.loop=true;
-  video.defaultPlaybackRate=video.playbackRate=0.5;
+  const speed=host.querySelector('select');
+  speed.onchange=()=>video.defaultPlaybackRate=video.playbackRate=Number(speed.value);
+  speed.onchange();
+  boxes.onchange=()=>{overlay.hidden=!boxes.checked};
+  const notes={
+    frame:'The same game observation starts both branches. Toggle Boxes to see the raw pixels. The policy did not receive the detector’s labels.',
+    yolo:'I used YOLOv8 to turn game pixels into object classes and bounding boxes. Here the boxes follow precomputed tracks. A and B identify the two Goombas.',
+    graph:'Each tracked object becomes a node. The bright edge connects Mario to the closest tracked object by center-to-center distance in source pixels. Watch nodes disappear after each landing.',
+    gat:'Our graph attention network estimated reward by combining information from neighboring nodes. The positive prediction comes from slide 10. We have no recorded attention scores for this video.',
+    tokens:'We turned strong graph connections into text for the prompt. This replay uses the closest object as an illustration. A nearby object may have had little influence on the actual decision.',
+    ppo:'Will trained a policy with Proximal Policy Optimization. It chose actions from game observations independently of the graph. Here the action is inferred from the recorded motion.',
+    llama:'We supplied Llama 2 with scene relationships, a reward prediction and the policy action. The highlighted phrases show how those inputs appear in one saved explanation. The words were never evidence of what the policy actually considered.'
+  };
+  for(const [id,description] of Object.entries(notes)){
+    const node=byId(id);
+    node.setAttribute('aria-pressed','false');
+    node.setAttribute('aria-controls','stage-info');
+    node.onclick=()=>{
+      started=true;video.pause();
+      player.querySelectorAll('.flow button').forEach(b=>b.setAttribute('aria-pressed',String(b===node)));
+      player.querySelector('.inspect b').textContent=node.textContent;
+      player.querySelector('.inspect p').textContent=description;
+      const info=player.querySelector('.inspect');
+      if(info.getBoundingClientRect().bottom>innerHeight)info.scrollIntoView({block:'nearest'});
+    };
+  }
   const colors=['#ff9499','#8ff6d9','#ffe286','#bfb4ff'];
   function context(el) {
     const scale=Math.min(2,devicePixelRatio);
@@ -55,7 +73,7 @@ export function mountGameplay(host,{src,tracks,credit}) {
     ctx.fillStyle='#151515';ctx.fillText(name,x+6,y+14);
   }
   function render(t){
-    const image=context(overlay),plot=context(graph);
+    const image=boxes.checked?context(overlay):{w:0,h:0},plot=context(graph);
     if(!video.videoWidth||!image||!plot)return;
     const {w,h,ctx}=plot;
     const visible=[];
@@ -63,11 +81,13 @@ export function mountGameplay(host,{src,tracks,credit}) {
       const rect=sample(samples,t);if(!rect)return;
       const [x,y,bw,bh]=rect.map((n,i)=>n/(i%2?video.videoHeight:video.videoWidth));
       const color=colors[id%colors.length];
-      const c=image.ctx;
-      c.strokeStyle='#161616';c.lineWidth=4;c.strokeRect(x*image.w,y*image.h,bw*image.w,bh*image.h);
-      c.strokeStyle=color;c.lineWidth=2;c.strokeRect(x*image.w,y*image.h,bw*image.w,bh*image.h);
-      if(id===1||id===2)label(c,(x+bw/2)*image.w,image.h-18,name.at(-1),color,image.w);
-      if(id===0)label(c,(x+bw/2)*image.w,Math.max(0,y*image.h-20),name,color,image.w);
+      if(boxes.checked){
+        const c=image.ctx;
+        c.strokeStyle='#161616';c.lineWidth=4;c.strokeRect(x*image.w,y*image.h,bw*image.w,bh*image.h);
+        c.strokeStyle=color;c.lineWidth=2;c.strokeRect(x*image.w,y*image.h,bw*image.w,bh*image.h);
+        if(id===1||id===2)label(c,(x+bw/2)*image.w,image.h-18,name.at(-1),color,image.w);
+        if(id===0)label(c,(x+bw/2)*image.w,Math.max(0,y*image.h-20),name,color,image.w);
+      }
       visible.push({id,name,color,x:x+bw/2,y:y+bh/2});
     });
     const hero=visible.find(n=>!n.id);
@@ -86,7 +106,7 @@ export function mountGameplay(host,{src,tracks,credit}) {
       left.px=Math.min(left.px,right.px-48);
     }
     if(hero){
-      hero.py=Math.max(32,hero.py-22);
+      hero.py=Math.max(32,hero.py-Math.min(h*.22,60));
 
       const others=visible.filter(n=>n!==hero);
       for(const n of others)n.d=Math.hypot((n.x-hero.x)*video.videoWidth,(n.y-hero.y)*video.videoHeight);
@@ -103,20 +123,29 @@ export function mountGameplay(host,{src,tracks,credit}) {
       label(ctx,x,n.id===0||n.id===3?y-31:y+9,n.name.replace('Goomba ',''),n.color,w);
     });
     player.querySelector('.nearest').textContent=closest?'Nearest · '+closest.name+' · '+Math.round(closest.d)+' px':'Waiting for a pair';
+    const phase=t<.75?0:t<1.5?1:t<2.9?2:3;
+    const action=t<.26?'Jump onto pipe':t<.68?'Land on pipe':t<1.46?'Jump toward B':t<1.84?'Bounce off B':t<2.35?'Move right':t<2.9?'Jump toward A':t<3.26?'Bounce off A':'Land on ground';
+    byId('action').textContent=action;
+    byId('reward').textContent='Reward +';
+    byId('context').textContent=closest?'Near '+closest.name:'No neighbor';
+    clauses.forEach((el,i)=>el.classList.toggle('lit',i===phase));
+    for(const [id,cue] of [['graph',0],['tokens',1],['ppo',2],['gat',3]]){
+      byId(id).classList.toggle('cue',cue===phase);
+    }
     player.querySelector('output').textContent=t.toFixed(2)+' s';
     if(!video.seeking)seek.value=t;
   }
   let pending;
   function loop(){
     if(video.paused||pending!=null)return;
-    const refresh=(_,meta)=>{pending=null;render(meta?.mediaTime??video.currentTime);loop()};
+    const refresh=(_,meta)=>{pending=null;if(!video.paused)render(meta?.mediaTime??video.currentTime);loop()};
     pending=video.requestVideoFrameCallback?.(refresh)??requestAnimationFrame(refresh);
   }
   video.onloadedmetadata=()=>{seek.max=video.duration;render(0)};
   video.onloadeddata=video.onseeked=()=>render(video.currentTime);
-  video.onplay=()=>{button.textContent='Ⅱ Pause';loop()};
-  video.onpause=()=>{button.textContent='▶ Play';render(video.currentTime)};
-  video.onerror=()=>{note.textContent='Video unavailable. Explore the diagram below.';button.disabled=seek.disabled=true};
+  video.onplay=()=>{button.textContent='Ⅱ Pause';player.classList.add('running');loop()};
+  video.onpause=()=>{player.classList.remove('running');button.textContent='▶ Play';render(video.currentTime)};
+  video.onerror=()=>{note.textContent='Video unavailable. Select any stage to inspect the architecture.';button.disabled=seek.disabled=true};
   let started=false;
   seek.oninput=()=>{started=true;video.pause();video.currentTime=Number(seek.value)};
   button.onclick=()=>{started=true;video.paused?video.play():video.pause()};
@@ -127,5 +156,8 @@ export function mountGameplay(host,{src,tracks,credit}) {
       started=true;video.play().catch(()=>{});
     }
   },{threshold:[0,.65]}).observe(video);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)video.pause()});
   return video;
 }
+
+mountGameplay(document.getElementById('encounter'));
