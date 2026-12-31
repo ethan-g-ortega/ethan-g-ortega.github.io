@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>What should a booking agent remember? · Ethan Ortega</title>
-<meta name="description" content="A dealership in Arizona, eight tattoo artists and a question from Second Brain Lab about which memories AI agents should share.">
+<title>When a booking agent remembers the wrong person · Ethan Ortega</title>
+<meta name="description" content="What stale caller ID records at PAM taught me about designing a booking assistant for eight tattoo artists at Madd Tatterz.">
 <style>
 :root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
 *{box-sizing:border-box}
@@ -89,99 +89,104 @@ section.compare{display:block}
 <div class="intro">
 <div>
 <div class="tag">Field notes &nbsp; / &nbsp; San Francisco &nbsp; / &nbsp; 30 Dec 2026</div>
-<h1>What should a booking agent <em>remember?</em></h1>
-<p>At PAM, our voice agent sent the right customer ID with a booking. When I pulled up the appointment, it belonged to a temporary profile.</p>
+<h1>When a booking agent remembers <em>the wrong person</em></h1>
+<p>At PAM, we could recognize a phone number, pull up a real customer with a real service history, and still be talking to a complete stranger.</p>
 </div>
 <a class="poster" href="https://luma.com/xvwjvovv"><img src="beyond-chatbots.jpg" width="800" height="800" alt="Beyond Chatbots: Building AI Agents with Long-Term Memory, a Second Brain Lab workshop featuring Henry Kendall"><span>Event artwork · Second Brain Lab ↗</span></a>
 </div>
 <section>
-<h2 class="tag">The Arizona dealer</h2>
+<h2 class="tag">The number checked out</h2>
 <div>
-<p>A dealership was ready to leave PAM over duplicate customer records. The part I couldn’t get past was that their receptionists could book the same people just fine.</p>
-<p>I was the integrations guy. I pulled our logs, went through the vendor’s API docs and checked the fields we sent. Everything lined up. Then I looked up the appointment we’d just made. There was the temporary ID.</p>
-<p>I brought examples to the vendor and eventually <a href="../dealer-retention/">flew to Arizona</a> to sit down with the dealer. I could explain exactly what our software had sent. That didn’t help the receptionist decide which profile to open. We worked through ways to catch the problem while the vendor investigated. The dealer stayed.</p>
+<p>I worked on the integrations behind PAM’s voice agent. We used caller ID to look up returning customers so they wouldn’t have to start from scratch every time they called a dealership.</p>
+<p>Every so often, the information attached to a number was stale. One particularly annoying case was a number that had changed hands. The last time someone called from it, we might have gotten everything right.</p>
+<p>How much weight do you give that history on the next call? We had more than 500 dealerships. I wasn’t going to go through every customer record by hand. And what exactly would I have looked for? A perfectly good record with a phone number that used to belong to that person?</p>
+<p>We also had calls where someone heard that their appointment was confirmed and the dealer couldn’t find it in their system. That was a separate problem. I’d want the booking tool to read the appointment back from the dealer’s system before the agent says it’s there. If that lookup fails, the agent should say it can’t verify the booking yet.</p>
 </div>
 </section>
 <section>
 <h2 class="tag">A question in San Francisco</h2>
 <div>
-<p>At <a href="https://luma.com/xvwjvovv">Second Brain Lab’s workshop</a>, I met people building AI tools for healthcare, finance and law. Here’s the question I’ve been turning over since, in my own words.</p>
-<blockquote>Should agents share a memory of past decisions, or should each keep its own?</blockquote>
-<p>Say we’d saved a perfect summary of that PAM call. Every agent would know which customer we meant to book. How would any of them know which profile the appointment actually landed on?</p>
+<p>At <a href="https://luma.com/xvwjvovv">Second Brain Lab’s workshop</a>, I met people building AI tools for healthcare, finance and law. When the discussion turned to whether agents should share a memory of past decisions or keep their own, I was trying to work out how far I’d get with a prompt. Would I need retrieval, too?</p>
+<p>It helped me to separate <a href="https://docs.langchain.com/oss/python/concepts/memory">four kinds of memory</a>. Take that recycled number.</p>
+<dl>
+<dt>Episodic · What happened?</dt>
+<dd>A customer called from this number on a particular day. That event can stay true indefinitely.</dd>
+<dt>Semantic · What do we believe?</dt>
+<dd>This number belongs to that customer. That’s the part that can go stale, even if nobody made a mistake entering it.</dd>
+<dt>Working · What do we know on this call?</dt>
+<dd>We have a possible match. We haven’t established who’s speaking yet.</dd>
+<dt>Procedural · What should happen next?</dt>
+<dd>Let the caller make a new inquiry. Require an independent identity check before exposing an existing customer’s history or changing their appointment.</dd>
+</dl>
+<p>If I were building that lookup today, I’d use the number to find candidates. I’d store when and how the association was last verified. Recency could help rank matches, but even yesterday’s match wouldn’t unlock a customer’s record. On a mismatch, I’d keep the old history separate and ask for manual review only if the caller needs access and the conflict can’t be resolved automatically. The prompt can help the agent ask a natural follow-up. The backend decides what data the agent gets to see.</p>
 </div>
 </section>
 <section>
 <h2 class="tag">Eight artists, one inbox</h2>
 <div>
-<p>I’m working on a booking assistant for Madd Tatterz now. I’d already written routing tests for walk-ins when I went back and checked my sample. Three of the first 11 conversations mentioned walk-ins. By the time I got to 65, the total was six. And all 65 came from one account. The shop has eight artists. If someone messages their artist directly on Instagram, I might never see that conversation.</p>
-<p>That changes what I’m willing to let an agent learn. Here’s how I’d split up <a href="https://docs.langchain.com/oss/python/concepts/memory">four kinds of memory</a> at the shop.</p>
-<dl>
-<dt>Working memory</dt>
-<dd>Keep the design, placement and unanswered questions together while the client and artist are figuring out this piece.</dd>
-<dt>Episodic memory</dt>
-<dd>Keep a history of what happened to the booking, including which appointment a reschedule replaced.</dd>
-<dt>Semantic memory</dt>
-<dd>If an artist tells me they handle their own inquiries, I can save that fact under their name. I can’t infer the other seven artists’ preferences from one inbox.</dd>
-<dt>Procedural memory</dt>
-<dd>When a client asks for a quote, should the assistant ask about size or hand it to the artist? I wrote a rule to ask about size, then wrote a test that expected the assistant to ask about size. Of course it passed. <a href="../build-log/#entry-05">I still need the artist’s answer.</a></dd>
-</dl>
+<p>I went into customer discovery at Madd Tatterz with a lot of ideas about booking. I’d spent months doing it for dealerships. Then I started talking to the artists.</p>
+<p>Even within one shop, they handle inquiries and schedule work differently. I’d reviewed <a href="../build-log/#entry-04">65 customer conversations</a> from one account. The shop has eight artists. If a client goes straight to an artist’s Instagram, that entire exchange is missing from my sample.</p>
+<p>The artists also want the assistant to answer FAQs. That’s where the workshop question got very practical for me.</p>
+<blockquote>How do I give each artist their own booking assistant without maintaining eight copies of the shop’s answers?</blockquote>
 </div>
 </section>
 <section class="compare">
-<h2 class="tag">Who gets access?</h2>
+<h2 class="tag">What gets shared?</h2>
 <div>
 <div>
 <figure class="map">
 <figcaption>01 / Private memory</figcaption>
-<div class="pair"><div class="node">Intake agent</div><div class="node">Scheduling agent</div></div>
+<div class="pair"><div class="node">Artist A’s agent</div><div class="node">Artist B’s agent</div></div>
 <svg class="flow" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M47 1V59 M44 8l3 -7 3 7 M44 52l3 7 3 -7"/><path d="M153 1V59 M150 8l3 -7 3 7 M150 52l3 7 3 -7"/></svg>
-<div class="pair"><div class="node store">Intake notes<span>Confirmed</span></div><div class="node store">Scheduling notes<span>Cancelled</span></div></div>
-<div class="note">Each agent reads and writes its own copy.</div>
+<div class="pair"><div class="node store">A’s rules<span>Shop FAQ · v2</span></div><div class="node store">B’s rules<span>Shop FAQ · v1</span></div></div>
+<div class="note">Each artist has a separate copy.</div>
 </figure>
-<p>Private notes let the artist keep a design conversation out of the scheduler’s inbox. But if intake remembers the original confirmation and scheduling gets the cancellation, which answer does the client get?</p>
+<p>Separate instructions are easy to tailor. But if the shop changes its walk-in policy and I miss one copy, clients get different answers depending on whom they message.</p>
 </div>
 <div>
 <figure class="map">
 <figcaption>02 / Shared memory</figcaption>
-<div class="pair"><div class="node">Intake agent</div><div class="node">Scheduling agent</div></div>
+<div class="pair"><div class="node">Artist A’s agent</div><div class="node">Artist B’s agent</div></div>
 <svg class="flow" aria-hidden="true" viewBox="0 0 200 60" preserveAspectRatio="none"><path d="M47 1V20Q47 27 54 27H146Q153 27 153 20V1 M100 27V59 M44 8l3 -7 3 7 M150 8l3 -7 3 7 M97 52l3 7 3 -7"/></svg>
-<div class="node store">One client history<span>Confirmed → Cancelled</span></div>
-<div class="note">Both agents read and write the same history.</div>
+<div class="node store">One search across all answers<span>Shop FAQ + A’s rules + B’s rules</span></div>
+<div class="note">Both agents can retrieve every answer.</div>
 </figure>
-<p>A shared history lets both agents see the cancellation. Now suppose the calendar retries the old confirmation. If I treat the last message to arrive as the latest decision, both agents will tell the client to come in.</p>
+<p>One shared collection gives me one place to update the policy. But if I search everything for “Do I need design approval?”, the best wording match might be the other artist’s answer.</p>
 </div>
 </div>
 </section>
 <section>
-<h2 class="tag">My experiment</h2>
+<h2 class="tag">What I’d build</h2>
 <div>
-<p>I built a small TypeScript receiver backed by SQLite. I gave it a fictional booking request, a confirmation, a reschedule and a cancellation. Then I replayed the confirmation.</p>
-<p>Five deliveries. Four distinct events. How many appointments should still be on the books?</p>
-<p>I ran the four events in <a href="../build-log/#entry-06">all 24 possible orders</a>. Even when the cancellation came in first, I ended up with zero active appointments. The receiver follows the old booking ID through the reschedule. It doesn’t store the client’s name, email or notes.</p>
-<p>That’s the part I’ve tested locally. Here’s how I’d let two agents use it.</p>
+<p>I’d start with one booking workflow. The shop owns its FAQs. Each artist owns their answers and approval rules. My code would establish which artist the client is asking about before looking up artist-specific information. If I don’t know, the assistant can still answer a shop question or ask who they want to work with.</p>
 <figure class="map hybrid">
-<figcaption>03 / Hybrid memory · proposed</figcaption>
+<figcaption>03 / Hybrid memory · proposed for Madd Tatterz</figcaption>
+<div class="node">Current conversation<span>Design, placement, size, artist</span></div>
+<div class="arrow">Backend selects the allowed sources</div>
 <div class="pair">
-<div class="node">Intake agent<span>Private context<br>Design and placement</span></div>
-<div class="node">Scheduling agent<span>Private context<br>Proposed times</span></div>
+<div class="node store">Shop FAQ<span>Shared across artists</span></div>
+<div class="node store">Selected artist<span>FAQ and booking rules</span></div>
 </div>
-<div class="arrow">Both look up the booking by ID</div>
-<div class="node store">Shared booking status<span>Cancelled · 0 active appointments</span></div>
-<div class="arrow up">Apply each distinct event once</div>
-<div class="node">TypeScript receiver<span>Links the old and new booking IDs</span></div>
-<div class="arrow up">Calendar events and retries</div>
-<div class="node">Shop calendar<span>Controls the artist’s availability</span></div>
+<div class="arrow">Relevant answers and required steps</div>
+<div class="node">Booking assistant<span>Answer questions and collect missing details</span></div>
+<div class="arrow">Booking service checks the artist’s rules</div>
+<div class="pair">
+<div class="node">Approval needed<span>Artist reviews and requests a deposit</span></div>
+<div class="node">Ready to book<span>Check availability and verify the booking</span></div>
+</div>
 </figure>
-<p>I’d give both agents read access to the same booking status. Only the receiver would update that record. Before offering the hour to somebody else, I’d check the artist’s calendar.</p>
+<p>I want the assistant to handle the stretch between the client sending a message and the artist having time to look at it. If the only thing missing is size, ask for size. If the design needs a human eye, hand the artist a complete request so they can approve it and ask for a deposit. If the artist allows direct booking and everything checks out, book it.</p>
+<p>That way a client can make progress while the artist is in the middle of a piece. The artist gets interrupted for the part that actually needs their judgment.</p>
 </div>
 </section>
 <section>
-<h2 class="tag">What I still don’t know</h2>
+<h2 class="tag">Do I need RAG?</h2>
 <div>
-<p>At one point I had 45 passing tests and couldn’t tell you whether two people could book the same artist for the same hour.</p>
-<p>I tried the part I could test locally. I sent the same confirmation through two database connections and got one event. Then I kept the artist and hour the same, changed the booking ID and <a href="../build-log/#entry-07">got two</a>.</p>
-<p>That result makes sense. By the time my code hears about a booking, the calendar has already decided who gets the hour. I still need to test what the calendar does when two clients ask at once.</p>
-<p>The dealer in Arizona had a pretty good test for my integration. Could their receptionist pull up the right customer when they walked in? I want an equally simple test at Madd Tatterz. If two people hit Book at the same time, how many of them are going to show up for that hour?</p>
+<p>For a handful of short FAQs, I’d try loading the shop answers and one artist’s answers directly into the prompt. That costs input tokens on every turn, but there’s no search step to wait on. For a deposit amount or an approval flag, I’d read the exact field from the artist’s settings.</p>
+<p>If the answers grow into long documents, I’d test retrieval-augmented generation (RAG). I’d filter by shop and artist <em>before</em> ranking passages. That could shrink the prompt, but search takes time and it can miss the one paragraph the client needs.</p>
+<p>Here’s the test I’d run first. Give two artists different approval rules in a test account. Send the exact same design request to both. Change one artist’s rule and run it again. Only one answer should change.</p>
+<p>I’d compare the two approaches on wrong-artist answers, missed approvals, cost per conversation and 95th-percentile response time. But I already know the first question I’d ask when I open the logs. It’s the same one I had at PAM.</p>
+<blockquote>Whose record did we pull up?</blockquote>
 </div>
 </section>
 </article>
