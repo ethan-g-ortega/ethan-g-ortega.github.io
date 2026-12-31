@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Who gets to remember “Friday works”? · Ethan Ortega</title>
+<meta name="description" content="A field note from Second Brain Lab’s San Francisco workshop on agent memory, and a booking test I’d run at a tattoo shop.">
+<style>
+:root{color-scheme:dark;--accent:#ff8589;--muted:#c1bfbc;--line:#505050;--mono:ui-monospace,'SFMono-Regular',Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:auto;background:#292929;color:#f1f0ed;font:18px/1.65 'Helvetica Neue',Arial,sans-serif;max-width:1100px;padding:0 clamp(20px,5vw,60px)}
+header,footer,.links{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+header,footer{padding:24px 0;font-size:15px}
+header{border-bottom:1px solid var(--line)}
+a{color:inherit;text-underline-offset:5px}
+a:hover,em,.tag,footer a{color:var(--accent)}
+a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+header strong{font-size:20px;letter-spacing:-.05em}
+.tag,figcaption,b,button{font:600 12px/1.5 var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.intro{padding:clamp(44px,7vw,80px) 0 40px}
+h1,h2,p,figure,blockquote{margin:0}
+h1,h2{font:400 clamp(44px,6.8vw,82px)/1.04 Georgia,serif;letter-spacing:-.055em;text-wrap:balance}
+h1{margin:18px 0 24px}
+.intro p{font-size:clamp(19px,2vw,23px);max-width:54ch;color:var(--muted);line-height:1.48}
+section{display:grid;grid-template-columns:23% minmax(0,1fr);gap:4%;padding:44px 0;border-top:1px solid var(--line)}
+section>div{max-width:655px}
+h2{font-size:clamp(32px,4vw,46px);margin-bottom:20px}
+p+p,blockquote+p{margin-top:18px}
+blockquote{font:italic 26px/1.35 Georgia,serif;padding-left:18px;border-left:3px solid var(--accent);margin:24px 0}
+figure{background:#1c1c1c;padding:clamp(16px,3vw,30px);border-radius:8px;margin:26px 0}
+figcaption{color:var(--muted)}
+b{display:block;color:var(--muted);margin-bottom:5px}
+code{display:block;font:15px/1.6 var(--mono);overflow-wrap:anywhere;color:#eee}
+small{display:block;font-size:14px;color:var(--muted);margin-top:22px}
+footer{border-top:1px solid var(--line);padding-bottom:60px}
+@media(max-width:720px){section{display:block;padding:32px 0}.tag{display:block;margin-bottom:16px}body{font-size:17px}header strong{font-size:17px}header{font-size:14px}button{font-size:11px;padding:8px 10px}}
+
+
+section{padding:34px 0}
+.tag{color:var(--accent)}
+.intro p a{color:inherit}
+</style>
+</head>
+<body>
+<header><strong>Ethan Ortega</strong><a href="../#field-notes">← Back to portfolio</a></header>
+<main>
+<article>
+<div class="intro">
+<div class="tag">Field notes &nbsp; / &nbsp; San Francisco &nbsp; / &nbsp; 30 Dec 2026</div>
+<h1>Who gets to remember <em>“Friday works”?</em></h1>
+<p>At <a href="https://luma.com/xvwjvovv">Second Brain Lab’s workshop on long-term memory</a>, I met people building AI tools for healthcare, finance and law. I left thinking about a tattoo appointment.</p>
+</div>
+<section>
+<h2 class="tag">The discussion</h2>
+<div>
+<p>Someone in the room asked how you decide which feedback is worth teaching the model itself. Later, another question came up. If several agents work together, should they share one memory of past decisions, or should each keep its own?</p>
+<p>I kept coming back to a small detail in the booking assistant I’m building for a tattoo shop. Imagine a client sends this message.</p>
+<blockquote>“Friday works. I took the day off.”</blockquote>
+<p>A chatbot that remembers the first sentence might suggest Fridays again next time. The second sentence is a pretty good reason to ask first.</p>
+</div>
+</section>
+<section>
+<h2 class="tag">The handoff</h2>
+<div>
+<p>Here’s how I’d split the memory. The intake agent can keep the conversation, including why Friday works, while it sorts out this request. The scheduling agent needs the specific date the client agreed to. Once the shop books it, both agents should use the same appointment ID to check the calendar.</p>
+<p>If I were training the model, I’d teach it to distinguish a one-time exception from a preference. I’d keep “prefers Fridays” off the client’s profile. That little leap turns a day off into a standing preference. Once other agents can read it, one bad guess starts to look like something the client actually said.</p>
+<p>The test I’d run is a second conversation. Move the appointment to Tuesday, then have the client ask a different agent, “When am I coming in?” It should say Tuesday. Six months later, when they come back for another piece, it should ask what day works.</p>
+</div>
+</section>
+</article>
+</main>
+<footer><a href="../#field-notes">← Field notes</a><a href="../#projects">Try the voice AI playground ↗</a></footer>
+</body></html>
