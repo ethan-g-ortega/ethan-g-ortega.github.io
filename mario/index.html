@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why did Mario jump? · Ethan Ortega</title>
+<meta name="description" content="A UC Riverside research project on explaining reinforcement learning with YOLOv8, graph attention and Llama 2. Explore both paths from a frame to an explanation.">
+<link rel="stylesheet" href="study.css">
+<header><strong>Ethan Ortega</strong><a href="../#presentations">← Presentations</a></header>
+<main>
+<div class="intro">
+<div class="tag">UC Riverside &nbsp; / &nbsp; Original research &nbsp; / &nbsp; 2024</div>
+<h1>Why did Mario jump<span>?</span></h1>
+<p>Our language model had a pretty good answer. The hard part was figuring out whether Mario would agree.</p>
+<div class="credits">Ethan Ortega &amp; Will Snyder &nbsp;·&nbsp; <a href="../media/mario-research.pdf">Presentation slides ↗</a></div>
+</div>
+<section class="lab" aria-label="Interactive architecture">
+<div class="bar"><b>From pixels to an explanation</b><span>Explore each node</span></div>
+<div class="map">
+<svg id="wires" aria-hidden="true"><defs><marker id="tip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#989694"/></marker></defs></svg>
+<button id="frame">Frame</button>
+<button id="yolo">YOLOv8</button>
+<button id="graph">Scene graph</button>
+<button id="gat">GAT</button>
+<button id="tokens">Graph tokenizer</button>
+<button id="ppo">PPO policy</button>
+<button id="llama">Llama 2</button>
+</div>
+<div class="inspector">
+<figure id="visual"></figure>
+<div class="readout">
+<div aria-live="polite" aria-atomic="true"><div class="tag" id="step"></div><h2 id="name"></h2><p id="detail"></p><div id="output"></div></div>
+<div class="controls"><button id="prev" aria-label="Previous stage">←</button><button id="next">Next stage →</button></div>
+</div>
+</div>
+<small>Interactive walkthrough of our proposed framework. Screenshots come from different frames in our slides. The intermediate examples are illustrative.</small>
+</section>
+<article>
+<section><div class="tag">01 / The question</div><div>
+<h2>It started with a car in the wrong lane.</h2>
+<p>At UCR I presented <a href="https://arxiv.org/abs/2001.08726">a paper on autonomous driving</a>. In one simulated crash, the model’s map put a car in the next lane when it was actually ahead. You could look at that map and spot the mistake. But how would you explain the steering decision?</p>
+<p>On my last slide I suggested pairing that map with a language model. Will and I took the idea somewhere we could watch the same kind of decision play out over and over. We used Super Mario Bros.</p>
+</div></section>
+<section><div class="tag">02 / The build</div><div>
+<h2>One frame, two different views.</h2>
+<p>Will implemented the reinforcement learning agent and designed its rewards. He used Proximal Policy Optimization (PPO) to train a policy that picked actions from game observations. My part was the object detector, the graph attention network and the Llama 2 integration.</p>
+<p>Most of the sky in a frame tells you very little about the next jump. I used YOLOv8 to pull out objects like Mario, enemies and blocks. A graph let us represent relationships between those objects. A Goomba approaching Mario and a block above his head could both matter for the same jump.</p>
+<p>The graph attention network weighted connections between objects and predicted reward. We pulled out the strongest connections and described them as text for Llama 2. We also supplied the action from the policy and the reward prediction. That last number was an estimate. The game could still give Mario a completely different reward.</p>
+</div></section>
+<section><div class="tag">03 / Results</div><div>
+<h2>The sentence that bothered me.</h2>
+<blockquote>“Mario is currently facing a group of goombas, and he’s been paying a lot of attention to them.”</blockquote>
+<small>Llama 2 output excerpt · <a href="../media/mario-research.pdf#page=10">Slide 10</a></small>
+<p>Look at the word <em>he’s</em>. We knew which connections the graph model weighted heavily. The policy that controlled Mario never saw those weights. Llama had turned a clue from one model into a claim about another.</p>
+<p>We saw weak agreement between the explanations and the agent’s actions. We also ran into a more basic problem with the rewards. Most frames returned zero. When we emphasized distance over speed, Mario found a way to earn a good reward without finishing the level. A story about trying to win could sound reasonable even when the reward function encouraged something else.</p>
+<p>Sometimes the detector returned an empty frame. Even when it worked, Llama 2 took too long to narrate the game in real time. Those are two different failure modes. A faster answer still needs evidence behind it.</p>
+</div></section>
+<section><div class="tag">04 / Next experiment</div><div>
+<h2>Would Mario still jump?</h2>
+<p>We proposed training the policy on the same graph that fed the explanation and adding information across frames. A single image tells you where the enemy is. A sequence tells you whether it’s closing in.</p>
+<p>Here’s the test I’d run now. Take a scene where the explanation credits a Goomba for the jump. Remove that enemy from the graph, keep everything else fixed, and compare the policy’s probability of jumping. Then repeat with a distant block as a control. If the explanation keeps pointing to enemies that barely change the policy, I’d know where to start debugging.</p>
+<p>Years later at PAM, I’d run into a familiar question. A voice agent could tell a caller their appointment was booked. I still wanted to see the appointment in the dealer’s system.</p>
+</div></section>
+</article>
+</main>
+<footer><a href="../#presentations">← Back to presentations</a><a href="../media/mario-research.pdf">All 14 slides ↗</a></footer>
+<script src="trace.js"></script>
+</html>
